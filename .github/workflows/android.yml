@@ -2,7 +2,7 @@ name: Build AlHawary Warehouse APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, desktop-backup-safety ]
 permissions:
   contents: read
 jobs:
@@ -14,6 +14,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate embedded JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('app/src/main/assets/index.html').read_text()
+          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
+          assert scripts, 'No embedded application script found'
+          Path('/tmp/app.js').write_text('\n'.join(scripts))
+          PY
+          node --check /tmp/app.js
       - name: Prepare pinned Gradle Wrapper
         run: |
           mkdir -p gradle/wrapper
