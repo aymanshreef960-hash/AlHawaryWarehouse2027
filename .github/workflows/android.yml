@@ -17,6 +17,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install browser test dependencies
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Run inventory and backup browser tests
+        run: |
+          mkdir -p test-site
+          cp app/src/main/assets/index.html test-site/index.html
+          cp web/manifest.webmanifest web/sw.js web/icon.svg test-site/
+          python3 -m http.server 8765 --directory test-site >/tmp/webserver.log 2>&1 &
+          npx playwright test
       - name: Validate embedded JavaScript
         run: |
           python3 - <<'PY'
