@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
     private static final int OPEN_BACKUP = 4102;
     private WebView webView;
     private String pendingBackup;
+    private String pendingBackupDate;
     private ValueCallback<Uri[]> fileCallback;
 
     @Override
@@ -47,9 +48,10 @@ public class MainActivity extends Activity {
 
     private class BackupBridge {
         @JavascriptInterface
-        public void downloadBackup(String json) {
+        public void downloadBackup(String json, String exportedAt) {
             runOnUiThread(() -> {
                 pendingBackup = json;
+                pendingBackupDate = exportedAt;
                 Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("application/json");
@@ -75,12 +77,14 @@ public class MainActivity extends Activity {
                     if (out == null) throw new IllegalStateException("تعذر فتح ملف الحفظ");
                     out.write(pendingBackup.getBytes(StandardCharsets.UTF_8));
                     out.flush();
-                    webView.evaluateJavascript("document.getElementById('backupStatus').textContent='تم حفظ النسخة الاحتياطية بنجاح.';", null);
+                    String stamp = pendingBackupDate == null ? "" : pendingBackupDate.replace("'", "");
+                    webView.evaluateJavascript("localStorage.setItem('alhawary_warehouse_2027_last_backup','" + stamp + "');document.getElementById('backupStatus').textContent='تم حفظ النسخة الاحتياطية بنجاح.';", null);
                 } catch (Exception e) {
                     Toast.makeText(this, "تعذر حفظ النسخة الاحتياطية", Toast.LENGTH_LONG).show();
                 }
             }
             pendingBackup = null;
+            pendingBackupDate = null;
         }
     }
 
