@@ -2,6 +2,11 @@ const { test, expect } = require('@playwright/test');
 const { execSync } = require('child_process');
 
 test('stock flows, source-specific returns, and backup integrity', async ({ page }) => {
+  const promptAnswers = ['Clamp Edited', 'C-01', 'قطعة', '7'];
+  page.on('dialog', async dialog => {
+    if (dialog.type() === 'prompt') await dialog.accept(promptAnswers.shift());
+    else await dialog.accept();
+  });
   await page.goto('http://127.0.0.1:8765/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -15,10 +20,6 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   const id = db.items[0].id;
   expect(db.items[0].qty).toBe(10);
 
-  page.once('dialog', d => d.accept('Clamp Edited'));
-  page.once('dialog', d => d.accept('C-01'));
-  page.once('dialog', d => d.accept('قطعة'));
-  page.once('dialog', d => d.accept('7'));
   await page.locator('.itemEdit').click();
   db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
   expect(db.items[0].name).toBe('Clamp Edited');
@@ -127,14 +128,11 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   const corrupted = JSON.parse(JSON.stringify(backup));
   corrupted.data.items[0].name = 'CORRUPTED';
   const before = await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_v2'));
-  page.once('dialog', d => d.accept());
   await page.locator('#restoreFile').setInputFiles({name:'corrupt.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(corrupted))});
   const after = await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_v2'));
   expect(after).toBe(before);
 
   await page.evaluate(() => { const d=JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')); d.items[0].qty=999; localStorage.setItem('alhawary_warehouse_2027_v2',JSON.stringify(d)); });
-  page.once('dialog', d => d.accept());
-  page.once('dialog', d => d.accept());
   await page.locator('#restoreFile').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
   const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
   expect(restored.items[0].qty).toBe(11);
