@@ -1,0 +1,142 @@
+const { test, expect } = require('@playwright/test');
+const { execSync } = require('child_process');
+
+test('stock flows, source-specific returns, and backup integrity', async ({ page }) => {
+  await page.goto('http://127.0.0.1:8765/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  await page.locator('[data-tab="items"]').click();
+  await page.locator('#itemForm input[name="name"]').fill('Test Clamp');
+  await page.locator('#itemForm input[name="qty"]').fill('10');
+  await page.locator('#itemForm input[name="price"]').fill('5');
+  await page.locator('#itemForm button[type="submit"]').click();
+  let db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  const id = db.items[0].id;
+  expect(db.items[0].qty).toBe(10);
+
+  page.once('dialog', d => d.accept('Clamp Edited'));
+  page.once('dialog', d => d.accept('C-01'));
+  page.once('dialog', d => d.accept('قطعة'));
+  page.once('dialog', d => d.accept('7'));
+  await page.locator('.itemEdit').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].name).toBe('Clamp Edited');
+  expect(db.items[0].price).toBe(7);
+
+  await page.locator('[data-tab="buy"]').click();
+  await page.locator('#buyForm select[name="item"]').selectOption(id);
+  await page.locator('#buyForm input[name="supplier"]').fill('Supplier A');
+  await page.locator('#buyForm input[name="qty"]').fill('5');
+  await page.locator('#buyForm input[name="price"]').fill('6');
+  await page.locator('#buyForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#buyForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(15);
+
+  await page.locator('[data-tab="issue"]').click();
+  await page.locator('#issueForm input[name="site"]').fill('Site A');
+  await page.locator('#issueForm select[name="item"]').selectOption(id);
+  await page.locator('#issueForm input[name="qty"]').fill('4');
+  await page.locator('#issueForm input[name="price"]').fill('10');
+  await page.locator('#issueForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#issueForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(11);
+
+  await page.locator('[data-tab="return"]').click();
+  await page.locator('#returnForm select[name="issue"] option:nth-child(2)').waitFor();
+  await page.locator('#returnForm select[name="issue"]').selectOption({ index: 1 });
+  await page.locator('#returnForm input[name="qty"]').fill('1');
+  await page.locator('#returnForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#returnForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(12);
+
+  await page.locator('[data-tab="external"]').click();
+  await page.locator('#externalForm input[name="site"]').fill('Site A');
+  await page.locator('#externalForm select[name="item"]').selectOption(id);
+  await page.locator('#externalForm input[name="supplier"]').fill('External Supplier');
+  await page.locator('#externalForm input[name="qty"]').fill('3');
+  await page.locator('#externalForm input[name="price"]').fill('8');
+  await page.locator('#externalForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#externalForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(12);
+
+  await page.locator('[data-tab="supplierReturn"]').click();
+  await page.locator('#supplierReturnForm select[name="externalMove"] option:nth-child(2)').waitFor();
+  await page.locator('#supplierReturnForm select[name="externalMove"]').selectOption({ index: 1 });
+  await page.locator('#supplierReturnForm input[name="qty"]').fill('1');
+  await page.locator('#supplierReturnForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#supplierReturnForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(12);
+
+  await page.locator('[data-tab="sale"]').click();
+  await page.locator('#saleForm input[name="site"]').fill('Site A');
+  await page.locator('#saleForm select[name="item"]').selectOption(id);
+  await page.locator('#saleForm select[name="source"]').selectOption('owned');
+  await page.locator('#saleForm input[name="qty"]').fill('2');
+  await page.locator('#saleForm input[name="price"]').fill('12');
+  await page.locator('#saleForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#saleForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(10);
+
+  await page.locator('[data-tab="saleReturn"]').click();
+  await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor();
+  await page.locator('#saleReturnForm select[name="sale"]').selectOption({ index: 1 });
+  await page.locator('#saleReturnForm input[name="qty"]').fill('1');
+  await page.locator('#saleReturnForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#saleReturnForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(11);
+
+  await page.locator('[data-tab="sale"]').click();
+  await page.locator('#saleForm input[name="site"]').fill('Site A');
+  await page.locator('#saleForm select[name="item"]').selectOption(id);
+  await page.locator('#saleForm select[name="source"]').selectOption('external');
+  await page.locator('#saleForm input[name="qty"]').fill('2');
+  await page.locator('#saleForm input[name="price"]').fill('12');
+  await page.locator('#saleForm input[name="supplier"]').fill('External Supplier');
+  await page.locator('#saleForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#saleForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(11);
+
+  await page.locator('[data-tab="saleReturn"]').click();
+  await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor();
+  const externalSale = await page.locator('#saleReturnForm select[name="sale"] option').evaluateAll(os => os.find(o => o.textContent.includes('مورد خارجي')).value);
+  await page.locator('#saleReturnForm select[name="sale"]').selectOption(externalSale);
+  await page.locator('#saleReturnForm input[name="qty"]').fill('1');
+  await page.locator('#saleReturnForm input[name="date"]').fill('2026-12-30');
+  await page.locator('#saleReturnForm button').click();
+  db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(db.items[0].qty).toBe(11);
+
+  await page.locator('[data-tab="reports"]').click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#exportBtn').click();
+  const download = await downloadPromise;
+  const backupPath = await download.path();
+  const backup = JSON.parse(require('fs').readFileSync(backupPath, 'utf8'));
+  expect(backup.checksum).toBeTruthy();
+  expect(backup.data.items[0].qty).toBe(11);
+
+  const corrupted = JSON.parse(JSON.stringify(backup));
+  corrupted.data.items[0].name = 'CORRUPTED';
+  const before = await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_v2'));
+  page.once('dialog', d => d.accept());
+  await page.locator('#restoreFile').setInputFiles({name:'corrupt.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(corrupted))});
+  const after = await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_v2'));
+  expect(after).toBe(before);
+
+  await page.evaluate(() => { const d=JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')); d.items[0].qty=999; localStorage.setItem('alhawary_warehouse_2027_v2',JSON.stringify(d)); });
+  page.once('dialog', d => d.accept());
+  page.once('dialog', d => d.accept());
+  await page.locator('#restoreFile').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(restored.items[0].qty).toBe(11);
+  expect(await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_last_backup'))).toBeTruthy();
+});
