@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b46"><title>مخزن الهواري 2027</title>
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color:#182536;background:#f2f5f8}*{box-sizing:border-box}body{margin:0}.top{background:#102b46;color:#fff;padding:20px 16px}.top h1{margin:0 0 6px;font-size:22px}.top p{margin:0;color:#d7e2ec;font-size:13px}.wrap{padding:14px;max-width:900px;margin:auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile,.panel{background:#fff;border:1px solid #e1e7ed;border-radius:14px;padding:15px;box-shadow:0 2px 8px #102b460d}.tile{font-weight:bold;text-align:right;min-height:78px;color:#173b5d}.tile small{display:block;color:#6b7785;font-weight:normal;margin-top:6px}.panel{margin-top:14px}.panel h2{font-size:17px;margin:0 0 12px}label{display:block;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5df;border-radius:9px;font:inherit;background:#fff}button{border:0;border-radius:9px;padding:12px 15px;background:#1769aa;color:white;font:inherit;font-weight:bold;margin-top:12px;width:100%}.muted{color:#6b7785;font-size:12px}.item{border-top:1px solid #edf0f3;padding:10px 0;display:flex;justify-content:space-between;gap:8px}.empty{text-align:center;color:#788592;padding:20px}.notice{background:#fff6df;border:1px solid #f0d99c;padding:10px;border-radius:10px;font-size:12px;margin-top:12px}@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body>
+<header class="top"><h1>مخزن الهواري 2027</h1><p>لوحة تحكم الهواري لإدارة المخزن والمواقع</p></header>
+<main class="wrap">
+<section class="grid">
+<div class="tile">📦 المخزن<small>الأصناف والأرصدة</small></div>
+<div class="tile">🧾 الشراء<small>مشتريات الموردين</small></div>
+<div class="tile">🚚 صرف للموقع<small>حركة خروج الأصناف</small></div>
+<div class="tile">↩️ المرتجعات<small>مرتجع من المواقع</small></div>
+<div class="tile">🏢 توريد مورد خارجي<small>رصيد مستقل عن مخزون الهواري</small></div>
+<div class="tile">💰 البيع<small>بيع من المخزن أو المورد</small></div>
+<div class="tile">📍 المواقع<small>كشوف وحسابات المواقع</small></div>
+<div class="tile">📊 التقارير<small>ملخص الحركات</small></div>
+</section>
+<section class="panel">
+<h2>إضافة صنف للمخزن</h2>
+<label for="itemName">اسم الصنف</label><input id="itemName" maxlength="120" placeholder="مثال: كليبسات">
+<label for="itemQty">الكمية</label><input id="itemQty" type="number" min="0" step="0.01" placeholder="الكمية الافتتاحية">
+<label for="itemUnit">الوحدة</label><input id="itemUnit" maxlength="30" placeholder="قطعة / متر / عدد">
+<label for="itemPrice">سعر الوحدة (جنيه)</label><input id="itemPrice" type="number" min="0" step="0.01" placeholder="0">
+<button id="saveItem">حفظ الصنف</button>
+</section>
+<section class="panel"><h2>أصناف المخزن</h2><div id="items"><div class="empty">لا توجد أصناف مسجلة بعد</div></div></section>
+<div class="notice">هذه مرحلة تأسيس المشروع الجديد. لا تعتبر نسخة تشغيل نهائية؛ ما زالت وحدات الحركات والموردين والحسابات والنسخ الاحتياطي والاختبارات مطلوبة قبل تسليم APK للاستخدام الفعلي.</div>
+</main>
+<script>
+(function(){
+ const KEY='alhawary_warehouse_2027_v2';
+ let data=[];
+ try{const raw=localStorage.getItem(KEY);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed.items))data=parsed.items;}}catch(e){}
+ const $=id=>document.getElementById(id);
+ function persist(){localStorage.setItem(KEY,JSON.stringify({schema:2,items:data}));render();}
+ function render(){const host=$('items');if(!data.length){host.innerHTML='<div class="empty">لا توجد أصناف مسجلة بعد</div>';return;}host.innerHTML='';data.forEach((x,i)=>{const row=document.createElement('div');row.className='item';const info=document.createElement('div');info.textContent=x.name+' — '+x.qty+' '+x.unit;const amount=document.createElement('strong');amount.textContent=(x.qty*x.price).toFixed(2)+' ج';row.append(info,amount);host.append(row);});}
+ $('saveItem').addEventListener('click',()=>{const name=$('itemName').value.trim(),qty=Number($('itemQty').value),unit=$('itemUnit').value.trim()||'عدد',price=Number($('itemPrice').value);if(!name||!Number.isFinite(qty)||qty<0||!Number.isFinite(price)||price<0){alert('راجع اسم الصنف والكمية والسعر');return;}data.push({id:Date.now().toString(),name,qty,unit,price});persist();$('itemName').value='';$('itemQty').value='';$('itemUnit').value='';$('itemPrice').value='';});
+ render();
+})();
+</script></body></html>
