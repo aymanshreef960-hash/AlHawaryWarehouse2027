@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
                     out.write(pendingBackup.getBytes(StandardCharsets.UTF_8));
                     out.flush();
                     String stamp = pendingBackupDate == null ? "" : pendingBackupDate.replace("'", "");
-                    webView.evaluateJavascript("localStorage.setItem('alhawary_warehouse_2027_last_backup','" + stamp + "');document.getElementById('backupStatus').textContent='تم حفظ النسخة الاحتياطية بنجاح.';", null);
+                    webView.evaluateJavascript("localStorage.setItem('alhawary_warehouse_2027_last_backup','" + stamp + "');document.getElementById('backupStatus').textContent='تم حفظ النسخة الاحتياطية: '+new Date('" + stamp + "').toLocaleString('ar-EG');", null);
                 } catch (Exception e) {
                     Toast.makeText(this, "تعذر حفظ النسخة الاحتياطية", Toast.LENGTH_LONG).show();
                 }
