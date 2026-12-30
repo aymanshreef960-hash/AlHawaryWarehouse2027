@@ -15,7 +15,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   await page.locator('#itemForm input[name="name"]').fill('Test Clamp');
   await page.locator('#itemForm input[name="qty"]').fill('10');
   await page.locator('#itemForm input[name="price"]').fill('5');
-  await page.locator('#itemForm button[type="submit"]').click();
+  await page.locator('#itemForm button').click();
   let db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
   const id = db.items[0].id;
   expect(db.items[0].qty).toBe(10);
