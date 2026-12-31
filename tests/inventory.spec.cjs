@@ -5,7 +5,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   test.setTimeout(180000);
   page.on('pageerror', error => console.error('BROWSER PAGE ERROR:', error.stack || error.message));
   page.on('console', message => { if (message.type() === 'error') console.error('BROWSER CONSOLE ERROR:', message.text()); });
-  const promptAnswers = ['Clamp Edited', 'C-01', 'قطعة', '7'];
+  const promptAnswers = ['Clamp Edited', 'قطعة', '7', '0', '0'];
   page.on('dialog', async dialog => {
     if (dialog.type() === 'prompt') await dialog.accept(promptAnswers.shift());
     else await dialog.accept();
