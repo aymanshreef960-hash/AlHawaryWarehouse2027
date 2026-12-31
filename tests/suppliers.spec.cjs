@@ -67,3 +67,25 @@ test('supplier registry migrates legacy vendors and tracks purchases, external c
   await page.locator('#siteStatement').click();
   await expect(page.locator('#siteReport')).toContainText('60 ج');
 });
+
+
+test('global search finds transactions and payments across warehouse records', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('alhawary_warehouse_2027_v2', JSON.stringify({
+      schema: 4,
+      items: [{id:'i1',name:'Jack',code:'HW-0001',unit:'عدد',qty:4,price:10}],
+      moves: [{id:'TX-778',type:'buy',itemId:'i1',itemName:'Jack',qty:4,price:10,supplier:'Supplier Alpha',date:'2026-12-31',invoice:'INV-778'}],
+      payments: [{id:'P-778',site:'Site Beta',amount:250,date:'2026-12-31',notes:'دفعة اختبار'}],
+      rentalQuotes: [], suppliers: [{id:'s1',name:'Supplier Alpha',phone:'01012345678'}],
+      supplierPayments: [], settings: {company:'الهواري'}
+    }));
+  });
+  await page.goto('http://127.0.0.1:8765/');
+  await page.locator('#globalSearch').fill('INV-778');
+  await expect(page.locator('#globalSearchResults')).toContainText('Jack');
+  await expect(page.locator('#globalSearchResults')).toContainText('Supplier Alpha');
+  await page.locator('#globalSearch').fill('Site Beta');
+  await expect(page.locator('#globalSearchResults')).toContainText('250');
+  await page.locator('#globalSearch').fill('Supplier Alpha');
+  await expect(page.locator('#globalSearchResults')).toContainText('Supplier Alpha');
+});
