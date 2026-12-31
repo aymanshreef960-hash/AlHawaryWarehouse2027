@@ -2,7 +2,7 @@ name: Build AlHawary Warehouse APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, desktop-backup-safety ]
+    branches: [ main, desktop-backup-safety, feature/warehouse-completion-2027 ]
   pull_request:
     branches: [ main ]
 permissions:
