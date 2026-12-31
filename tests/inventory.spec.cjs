@@ -140,7 +140,9 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   await page.evaluate(() => { window.__restoreAlerts=[]; window.alert=(message)=>window.__restoreAlerts.push(String(message)); window.confirm=()=>true; });
   await page.locator('#restoreFile').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
   await page.waitForFunction(() => document.querySelector('#restoreFile').value === '');
+  await expect.poll(async () => page.evaluate(() => window.__restoreAlerts.length)).toBeGreaterThan(0);
+  const restoreAlert = await page.evaluate(() => window.__restoreAlerts[window.__restoreAlerts.length - 1]);
+  expect(restoreAlert, 'Restore handler result').toContain('تمت استعادة النسخة');
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).items[0].qty)).toBe(11);
-  expect(await page.evaluate(() => window.__restoreAlerts.some(x=>x.includes('تمت استعادة النسخة')))).toBeTruthy();
   expect(await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_last_backup'))).toBeTruthy();
 });
