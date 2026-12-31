@@ -29,7 +29,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   expect(db.items[0].price).toBe(7);
 
   await page.locator('[data-tab="buy"]').click();
-  await page.locator('#buyForm select[name="item"]').selectOption('Clamp Edited');
+  await page.locator('#buyForm input[name="item"]').fill('Clamp Edited');
   await page.locator('#buyForm input[name="supplier"]').fill('Supplier A');
   await page.locator('#buyForm input[name="qty"]').fill('5');
   await page.locator('#buyForm input[name="price"]').fill('6');
