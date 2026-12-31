@@ -179,6 +179,8 @@ function editMoveRecord(id){
  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0)return alert('التاريخ أو الكمية أو السعر غير صحيح');
  const returned=db.moves.filter(x=>(m.type==='issue'&&x.type==='return'&&x.issueId===m.id)||(m.type==='sale'&&x.type==='saleReturn'&&x.saleId===m.id)||(m.type==='external'&&x.type==='supplierReturn'&&x.externalMoveId===m.id)).reduce((a,x)=>a+num(x.qty),0);
  if(['issue','sale','external'].includes(m.type)&&qty<returned)return alert('لا يمكن تقليل الكمية عن الكمية التي تم إرجاعها بالفعل ('+returned+')');
+ const parent=m.type==='return'?db.moves.find(x=>x.id===m.issueId):m.type==='saleReturn'?db.moves.find(x=>x.id===m.saleId):m.type==='supplierReturn'?db.moves.find(x=>x.id===m.externalMoveId):null;
+ if(parent){const siblings=db.moves.filter(x=>x.id!==m.id&&((m.type==='return'&&x.type==='return'&&x.issueId===parent.id)||(m.type==='saleReturn'&&x.type==='saleReturn'&&x.saleId===parent.id)||(m.type==='supplierReturn'&&x.type==='supplierReturn'&&x.externalMoveId===parent.id))).reduce((a,x)=>a+num(x.qty),0);if(qty>num(parent.qty)-siblings)return alert('الكمية تتجاوز الكمية المتبقية في العملية الأصلية');}
  const effect=m.type==='buy'||m.type==='return'||(m.type==='saleReturn'&&m.source==='owned')?1:(m.type==='issue'||(m.type==='sale'&&m.source==='owned'))?-1:0;
  const x=m.itemId?item(m.itemId):null,delta=(qty-num(m.qty))*effect;
  if(effect&&(!x||num(x.qty)+delta<0))return alert('لا يمكن حفظ التعديل لأنه سيؤدي إلى رصيد مخزون سالب أو أن الصنف الأصلي غير موجود');
