@@ -77,7 +77,7 @@ test('global search finds transactions and payments across warehouse records', a
       moves: [{id:'TX-778',type:'buy',itemId:'i1',itemName:'Jack',qty:4,price:10,supplier:'Supplier Alpha',date:'2026-12-31',invoice:'INV-778'}],
       payments: [{id:'P-778',site:'Site Beta',amount:250,date:'2026-12-31',notes:'دفعة اختبار'}],
       rentalQuotes: [], suppliers: [{id:'s1',name:'Supplier Alpha',phone:'01012345678'}],
-      supplierPayments: [], settings: {company:'الهواري'}
+      supplierPayments: [{id:'SP-778',supplier:'Supplier Alpha',amount:75,date:'2026-12-31',notes:'دفعة مورد'}], settings: {company:'الهواري'}
     }));
   });
   await page.goto('http://127.0.0.1:8765/');
@@ -88,4 +88,27 @@ test('global search finds transactions and payments across warehouse records', a
   await expect(page.locator('#globalSearchResults')).toContainText('250');
   await page.locator('#globalSearch').fill('Supplier Alpha');
   await expect(page.locator('#globalSearchResults')).toContainText('Supplier Alpha');
+  await expect(page.locator('#globalSearchResults')).toContainText('75');
+});
+
+test('pipe lengths can be kept as separate stock items without ton conversion', async ({ page }) => {
+  await page.goto('http://127.0.0.1:8765/');
+  await page.locator('[data-tab="buy"]').click();
+  const buy = page.locator('#buyForm');
+  await buy.locator('input[name="item"]').fill('ماسورة 6 متر');
+  await buy.locator('input[name="supplier"]').fill('مورد مواسير');
+  await buy.locator('input[name="qty"]').fill('10');
+  await buy.locator('input[name="price"]').fill('300');
+  await buy.locator('input[name="date"]').fill('2026-12-31');
+  await buy.locator('button').click();
+  await buy.locator('input[name="item"]').fill('ماسورة 3.5 متر');
+  await buy.locator('input[name="supplier"]').fill('مورد مواسير');
+  await buy.locator('input[name="qty"]').fill('8');
+  await buy.locator('input[name="price"]').fill('175');
+  await buy.locator('input[name="date"]').fill('2026-12-31');
+  await buy.locator('button').click();
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(state.items.find(x => x.name === 'ماسورة 6 متر').qty).toBe(10);
+  expect(state.items.find(x => x.name === 'ماسورة 3.5 متر').qty).toBe(8);
+  expect(state.items).toHaveLength(2);
 });
