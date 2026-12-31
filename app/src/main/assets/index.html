@@ -172,7 +172,7 @@ function editSupplierPayment(id){
  const amountText=prompt('المبلغ المدفوع',String(p.amount));if(amountText===null)return;const amount=Number(amountText);
  const date=prompt('التاريخ (YYYY-MM-DD)',p.date||today());if(date===null)return;
  const notes=prompt('طريقة الدفع / ملاحظات',p.notes||'');if(notes===null)return;
- if(!Number.isFinite(amount)||amount<=0||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return alert('المبلغ أو التاريخ غير صحيح');
+ if(!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('المبلغ أو التاريخ غير صحيح');
  const sup=ensureSupplier(supplier.trim());p.supplier=sup.name;p.supplierId=sup.id;p.amount=amount;p.date=date;p.notes=notes.trim();save();$('supplierStatement').innerHTML=supplierStatementHtml(sup.name);
 }
 function editRentalQuote(id){
@@ -196,7 +196,7 @@ function editMoveRecord(id){
  const date=prompt('التاريخ (YYYY-MM-DD)',m.date||today());if(date===null)return;
  const qtyText=prompt('الكمية',String(m.qty));if(qtyText===null)return;const qty=Number(qtyText);
  const priceText=prompt('سعر الوحدة',String(m.price));if(priceText===null)return;const price=Number(priceText);
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0)return alert('التاريخ أو الكمية أو السعر غير صحيح');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0)return alert('التاريخ أو الكمية أو السعر غير صحيح');
  const returned=db.moves.filter(x=>(m.type==='issue'&&x.type==='return'&&x.issueId===m.id)||(m.type==='sale'&&x.type==='saleReturn'&&x.saleId===m.id)||(m.type==='external'&&x.type==='supplierReturn'&&x.externalMoveId===m.id)).reduce((a,x)=>a+num(x.qty),0);
  if(['issue','sale','external'].includes(m.type)&&qty<returned)return alert('لا يمكن تقليل الكمية عن الكمية التي تم إرجاعها بالفعل ('+returned+')');
  const parent=m.type==='return'?db.moves.find(x=>x.id===m.issueId):m.type==='saleReturn'?db.moves.find(x=>x.id===m.saleId):m.type==='supplierReturn'?db.moves.find(x=>x.id===m.externalMoveId):null;
@@ -218,7 +218,7 @@ function editPaymentRecord(id){
  const amountText=prompt('المبلغ',String(p.amount));if(amountText===null)return;const amount=Number(amountText);
  const date=prompt('التاريخ (YYYY-MM-DD)',p.date||today());if(date===null)return;
  const notes=prompt('ملاحظات',p.notes||'');if(notes===null)return;
- if(!Number.isFinite(amount)||amount<=0||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return alert('المبلغ أو التاريخ غير صحيح');
+ if(!Number.isFinite(amount)||amount<=0||!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('المبلغ أو التاريخ غير صحيح');
  const total=siteTotals(site.trim()),otherPaid=total.paid-(p.site===site.trim()?num(p.amount):0);
  if(amount>total.charges-total.credits-otherPaid)return alert('المبلغ أكبر من الرصيد المستحق للموقع');
  p.site=site.trim();p.amount=amount;p.date=date;p.notes=notes.trim();save();alert('تم تعديل الدفعة.');
