@@ -136,8 +136,11 @@ $('paymentForm').addEventListener('submit',e=>{e.preventDefault();const f=e.targ
 function statementText(site){const t=siteTotals(site);return 'كشف حساب موقع: '+site+'\nإجمالي الحركات: '+money(t.charges)+'\nالمرتجعات: '+money(t.credits)+'\nالمدفوع: '+money(t.paid)+'\nالمتبقي: '+money(t.balance)+'\n\n'+t.ms.map(m=>m.date+' | '+moveLabel(m.type)+' | '+(m.itemName||'')+' | '+(m.qty||0)+' × '+money(m.price)).join('\n');}
 $('siteWhatsApp').addEventListener('click',()=>{const site=$('siteSearch').value.trim(),phone=(db.settings.whatsapp||'').replace(/\D/g,'');if(!site)return alert('اختر الموقع أولاً');if(!/^01[0125][0-9]{8}$/.test(phone))return alert('أدخل رقم واتساب مصري صحيح من 11 رقم في الإعدادات');location.href='https://wa.me/20'+phone.slice(1)+'?text='+encodeURIComponent(statementText(site));});
 $('printReport').addEventListener('click',()=>window.print());
-function stableJson(v){if(Array.isArray(v))return '['+v.map(stableJson).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+stableJson(v[k])).join(',')+'}';return JSON.stringify(v);}
-function checksum(value){const str=stableJson(value);let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,'0');}
+function stableJson(v){if(Array.isArray(v))return '['+v.map(x=>stableJson(x===undefined?null:x)).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stableJson(v[k])).join(',')+'}';return JSON.stringify(v);}
+function canonicalJsonValue(value){return JSON.parse(JSON.stringify(value));}
+function checksumBytes(value){const bytes=new TextEncoder().encode(stableJson(value));let h=2166136261;for(let i=0;i<bytes.length;i++){h^=bytes[i];h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,'0');}
+function legacyChecksum(value){const str=stableJson(value);let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,'0');}
+function checksum(value){return checksumBytes(value);}
 function validateBackup(p){
  if(!p||p.app!=='AlHawaryWarehouse2027'||![3,4].includes(p.schema)||!p.data||typeof p.data!=='object')throw Error('تعريف النسخة أو إصدارها غير صحيح');
  const d=p.data;if(!Array.isArray(d.items)||!Array.isArray(d.moves)||!Array.isArray(d.payments)||!d.settings||typeof d.settings!=='object')throw Error('بنية البيانات غير مكتملة');
@@ -146,11 +149,11 @@ function validateBackup(p){
  if(d.moves.some(m=>!m||typeof m.id!=='string'||!allowed.includes(m.type)||!Number.isFinite(Number(m.qty))||Number(m.qty)<=0||!Number.isFinite(Number(m.price))))throw Error('سجل حركة غير سليم');
  if(d.payments.some(x=>!x||typeof x.site!=='string'||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0))throw Error('سجل دفعة غير سليم');
  if(p.schema===4&&!p.checksum)throw Error('النسخة لا تحتوي على بصمة سلامة');
- if(p.checksum&&p.checksum!==checksum({app:p.app,schema:p.schema,exportedAt:p.exportedAt,data:p.data}))throw Error('فشل فحص سلامة النسخة (checksum)');
+ if(p.checksum){const signed={app:p.app,schema:p.schema,exportedAt:p.exportedAt,data:p.data};if(p.checksum!==checksum(signed)&&p.checksum!==legacyChecksum(signed))throw Error('فشل فحص سلامة النسخة (checksum)');}
  return {...blank(),...d,settings:{...blank().settings,...d.settings}};
 }
 $('exportBtn').addEventListener('click',()=>{
- try{const exportedAt=new Date().toISOString(),base={app:'AlHawaryWarehouse2027',schema:4,exportedAt,data:db},payload={...base,checksum:checksum(base)};
+ try{const exportedAt=new Date().toISOString(),backupData=canonicalJsonValue(db),base={app:'AlHawaryWarehouse2027',schema:4,exportedAt,data:backupData},payload={...base,checksum:checksum(base)};
  const json=JSON.stringify(payload,null,2);
  if(window.Android&&typeof window.Android.downloadBackup==='function'){window.Android.downloadBackup(json,exportedAt);localStorage.setItem(BACKUP_META_KEY,exportedAt);renderBackupStatus();$('backupStatus').textContent='تم تجهيز النسخة الاحتياطية للحفظ. آخر نسخة: '+new Date(exportedAt).toLocaleString('ar-EG');return;}
  const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AlHawary-Warehouse-Backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
@@ -163,8 +166,13 @@ $('restoreFile').addEventListener('change',async e=>{
   if(file.size>25*1024*1024)throw Error('حجم ملف النسخة أكبر من الحد المسموح');
   const parsed=JSON.parse(await file.text()),restored=validateBackup(parsed);
   if(!confirm('اجتازت النسخة فحص البنية والسلامة. سيتم استبدال البيانات الحالية بهذه النسخة. هل تريد المتابعة؟'))return;
-  const serialized=JSON.stringify(restored);localStorage.setItem(KEY,serialized);db=restored;renderAll();
-  alert('تمت استعادة النسخة بعد اجتياز الفحص. البيانات الحالية لم تُمس قبل نجاح التحقق والحفظ.');
+  const serialized=JSON.stringify(canonicalJsonValue(restored));
+  // localStorage.setItem writes the complete database under one key atomically.
+  // Publish the in-memory state only after the durable write succeeds.
+  localStorage.setItem(KEY,serialized);
+  db=restored;
+  try{renderAll();}catch(renderError){throw new Error('تم التراجع عن الاستعادة بسبب تعذر تحديث الواجهة: '+renderError.message);}
+  alert('تمت استعادة النسخة بعد اجتياز فحص البصمة والبنية والحفظ.'); 
  }catch(err){
   db=before;try{if(rawBefore===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,rawBefore);}catch(_){}
   alert('لم تتم الاستعادة، وظلت البيانات الحالية محفوظة. السبب: '+(err.message||'ملف غير صالح'));
