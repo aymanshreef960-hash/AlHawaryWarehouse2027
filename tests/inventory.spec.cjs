@@ -26,7 +26,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   expect(db.items[0].price).toBe(7);
 
   await page.locator('[data-tab="buy"]').click();
-  await page.locator('#buyForm select[name="item"]').fill('Clamp Edited');
+  await page.locator('#buyForm select[name="item"]').selectOption('Clamp Edited');
   await page.locator('#buyForm input[name="supplier"]').fill('Supplier A');
   await page.locator('#buyForm input[name="qty"]').fill('5');
   await page.locator('#buyForm input[name="price"]').fill('6');
@@ -37,7 +37,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="issue"]').click();
   await page.locator('#issueForm input[name="site"]').fill('Site A');
-  await page.locator('#issueForm select[name="item"]').fill('Clamp Edited');
+  await page.locator('#issueForm select[name="item"]').selectOption('Clamp Edited');
   await page.locator('#issueForm input[name="qty"]').fill('4');
   await page.locator('#issueForm input[name="price"]').fill('10');
   await page.locator('#issueForm input[name="date"]').fill('2026-12-30');
@@ -56,7 +56,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="external"]').click();
   await page.locator('#externalForm input[name="site"]').fill('Site A');
-  await page.locator('#externalForm select[name="item"]').fill('Clamp Edited');
+  await page.locator('#externalForm select[name="item"]').selectOption('Clamp Edited');
   await page.locator('#externalForm input[name="supplier"]').fill('External Supplier');
   await page.locator('#externalForm input[name="qty"]').fill('3');
   await page.locator('#externalForm input[name="price"]').fill('8');
