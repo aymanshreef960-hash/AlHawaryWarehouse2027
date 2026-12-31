@@ -11,7 +11,7 @@
 <header class="top"><div class="brand"><img id="brandLogo" class="hidden" alt="شعار الهواري"><div><h1>مخزن الهواري 2027</h1><p>لوحة تحكم المخزن والمواقع</p></div></div></header>
 <main class="wrap">
 <nav class="nav noprint" id="nav">
-<button data-tab="dashboard" class="active">الرئيسية</button><button data-tab="items">المخزن</button><button data-tab="buy">شراء</button><button data-tab="issue">صرف موقع</button><button data-tab="rentQuote">📄 عرض إيجار</button><button data-tab="return">مرتجع صرف</button><button data-tab="saleReturn">مرتجع بيع</button><button data-tab="external">مورد خارجي</button><button data-tab="supplierReturn">مرتجع مورد</button><button data-tab="sale">بيع</button><button data-tab="sites">المواقع</button><button data-tab="reports">التقارير</button><button data-tab="suppliers">الموردون</button><button data-tab="settings">الإعدادات</button>
+<button data-tab="dashboard" class="active">الرئيسية</button><button data-tab="items">المخزن</button><button data-tab="buy">شراء</button><button data-tab="issue">صرف موقع</button><button data-tab="rentQuote">📄 عروض الإيجار</button><button data-tab="return">مرتجع صرف</button><button data-tab="saleReturn">مرتجع بيع</button><button data-tab="external">مورد خارجي</button><button data-tab="supplierReturn">مرتجع مورد</button><button data-tab="sale">بيع</button><button data-tab="sites">المواقع</button><button data-tab="reports">التقارير</button><button data-tab="suppliers">الموردون</button><button data-tab="settings">الإعدادات</button>
 </nav>
 <section id="dashboard" class="tab">
 <div class="grid">
@@ -28,14 +28,14 @@
 <div class="field"><label>الوحدة</label><input name="unit" placeholder="قطعة / متر / عدد" value="عدد"></div>
 <div class="field"><label>سعر الوحدة / التكلفة (جنيه)</label><input name="price" type="number" min="0" step=".01" placeholder="أدخل سعر الوحدة"></div><div class="field"><label>سعر البيع (جنيه)</label><input name="salePrice" type="number" min="0" step=".01" placeholder="أدخل سعر البيع"></div><div class="field"><label>سعر الإيجار (جنيه)</label><input name="rentPrice" type="number" min="0" step=".01" placeholder="أدخل سعر الإيجار"></div>
 </div><button class="wide">حفظ الصنف</button></form></div>
-<div class="panel"><h2>جدول مخزون الهواري</h2><div class="field"><label for="itemSearch">بحث في الأصناف</label><input id="itemSearch" type="search" placeholder="ابحث برقم الصنف أو اسم الصنف أو الوحدة"></div><div class="table-wrap"><div id="itemList"></div></div><p class="muted">يمكنك كتابة أي اسم صنف في عمليات الشراء والتوريد والبيع والصرف. الجدول يعرض الأصناف المسجلة ورصيدها الحالي فقط.</p></div>
+<div class="panel"><h2>جدول مخزون الهواري</h2><div class="field"><label for="itemSearch">بحث في الأصناف</label><input id="itemSearch" type="search" placeholder="ابحث برقم الصنف أو اسم الصنف أو الوحدة"></div><div class="table-wrap"><div id="itemList"></div></div><p class="muted">يمكنك كتابة أي اسم صنف في عمليات الشراء والتوريد والبيع والصرف. اجعل كل طول ماسورة صنفًا مستقلًا حتى لا تختلط الأطوال في الرصيد.</p></div>
 </section>
 <section id="buy" class="tab hidden">
 <div class="panel"><h2>شراء وإضافة للمخزن</h2><form id="buyForm"><div class="grid">
 <div class="field"><label>الصنف (اختر صنفًا موجودًا أو اكتب اسم صنف جديد)</label><input name="item" list="buyItemNames" required maxlength="120" placeholder="اختر أو اكتب اسم الصنف"></div><div class="field"><label>اسم المورد</label><input name="supplier" required></div>
 <div class="field"><label>الكمية</label><input name="qty" type="number" min=".01" step=".01" required></div><div class="field"><label>سعر الوحدة</label><input name="price" type="number" min="0" step=".01" required></div>
 <div class="field"><label>التاريخ</label><input name="date" type="date" class="today" required></div><div class="field"><label>رقم الفاتورة</label><input name="invoice"></div>
-</div><datalist id="buyItemNames"></datalist><label>ملاحظات</label><textarea name="notes"></textarea><button class="wide">تسجيل الشراء وإضافة الرصيد</button></form><p class="muted">يمكنك اختيار صنف موجود أو كتابة اسم صنف جديد؛ عند تسجيل الشراء سيُنشأ الصنف الجديد تلقائيًا ويبدأ رصيده بالكمية المشتراة.</p></div>
+</div><datalist id="buyItemNames"></datalist><label>ملاحظات</label><textarea name="notes"></textarea><button class="wide">تسجيل الشراء وإضافة الرصيد</button></form><p class="muted">يمكنك اختيار صنف موجود أو كتابة اسم صنف جديد. للمواسير ذات الأطوال المختلفة، سجّل كل طول كصنف مستقل مثل: ماسورة 6 متر، ماسورة 3.5 متر، ماسورة 1.5 متر؛ بهذه الطريقة يبقى رصيد كل طول واضحًا دون تحويلات طن معقدة.</p></div>
 </section>
 <section id="issue" class="tab hidden">
 <div class="panel"><h2>صرف أصناف إلى موقع</h2><form id="issueForm"><div class="grid">
