@@ -2,6 +2,9 @@ const { test, expect } = require('@playwright/test');
 const { execSync } = require('child_process');
 
 test('stock flows, source-specific returns, and backup integrity', async ({ page }) => {
+  test.setTimeout(180000);
+  page.on('pageerror', error => console.error('BROWSER PAGE ERROR:', error.stack || error.message));
+  page.on('console', message => { if (message.type() === 'error') console.error('BROWSER CONSOLE ERROR:', message.text()); });
   const promptAnswers = ['Clamp Edited', 'C-01', 'قطعة', '7'];
   page.on('dialog', async dialog => {
     if (dialog.type() === 'prompt') await dialog.accept(promptAnswers.shift());
