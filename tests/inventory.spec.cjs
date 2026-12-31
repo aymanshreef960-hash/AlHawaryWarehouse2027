@@ -132,12 +132,14 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   corrupted.data.items[0].name = 'CORRUPTED';
   const before = await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_v2'));
   await page.locator('#restoreFile').setInputFiles({name:'corrupt.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(corrupted))});
+  await page.waitForFunction(() => document.querySelector('#restoreFile').value === '');
   const after = await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_v2'));
   expect(after).toBe(before);
 
   await page.evaluate(() => { const d=JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')); d.items[0].qty=999; localStorage.setItem('alhawary_warehouse_2027_v2',JSON.stringify(d)); });
   await page.evaluate(() => { window.__restoreAlerts=[]; window.alert=(message)=>window.__restoreAlerts.push(String(message)); window.confirm=()=>true; });
   await page.locator('#restoreFile').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+  await page.waitForFunction(() => document.querySelector('#restoreFile').value === '');
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).items[0].qty)).toBe(11);
   expect(await page.evaluate(() => window.__restoreAlerts.some(x=>x.includes('تمت استعادة النسخة')))).toBeTruthy();
   expect(await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_last_backup'))).toBeTruthy();
