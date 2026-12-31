@@ -98,7 +98,7 @@ const $=id=>document.getElementById(id), num=v=>Number(v)||0, money=v=>num(v).to
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll();}catch(e){alert('تعذر الحفظ. قد تكون مساحة التخزين ممتلئة؛ صدّر نسخة احتياطية ولا تحذف بيانات التطبيق.');}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function item(id){return db.items.find(x=>x.id===id);}
-function field(form,name){return form.elements[name]?.value?.trim()??'';}
+function field(form,name){return form.elements.namedItem(name)?.value?.trim()??'';}
 function addMove(m){db.moves.unshift({id:uid(),date:today(),...m});}
 function siteNames(){return [...new Set([...db.moves.map(m=>m.site).filter(Boolean),...db.payments.map(p=>p.site).filter(Boolean)])].sort();}
 function opts(){document.querySelectorAll('.itemSelect').forEach(s=>{const v=s.value;s.innerHTML='<option value="">اختر الصنف</option>'+db.items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+' — رصيد '+num(x.qty)+'</option>').join('');if(item(v))s.value=v;});$('siteNames').innerHTML=siteNames().map(x=>'<option value="'+esc(x)+'">').join('');}
