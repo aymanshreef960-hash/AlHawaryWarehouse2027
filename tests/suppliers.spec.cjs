@@ -1,0 +1,69 @@
+const { test, expect } = require('@playwright/test');
+
+test('supplier registry migrates legacy vendors and tracks purchases, external costs, returns, and payments', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.addInitScript(() => {
+    localStorage.setItem('alhawary_warehouse_2027_v2', JSON.stringify({
+      schema: 3,
+      items: [{id:'item-1',name:'Clamp',code:'HW-0001',unit:'عدد',qty:10,price:2,salePrice:0,rentPrice:0}],
+      moves: [{id:'legacy-buy',type:'buy',itemId:'item-1',itemName:'Clamp',qty:5,price:10,supplier:'Legacy Supplier',date:'2026-12-30'}],
+      payments: [], rentalQuotes: [], settings: {company:'الهواري'}
+    }));
+  });
+  await page.goto('http://127.0.0.1:8765/');
+  await page.locator('[data-tab="suppliers"]').click();
+  await expect(page.locator('#supplierList')).toContainText('Legacy Supplier');
+  await expect(page.locator('#supplierList')).toContainText('50');
+
+  await page.locator('#supplierForm input[name="name"]').fill('New Supplier');
+  await page.locator('#supplierForm input[name="phone"]').fill('01012345678');
+  await page.locator('#supplierForm button').click();
+  await expect(page.locator('#supplierList')).toContainText('New Supplier');
+
+  await page.locator('[data-tab="buy"]').click();
+  await page.locator('#buyForm input[name="item"]').fill('Clamp');
+  await page.locator('#buyForm input[name="supplier"]').fill('New Supplier');
+  await page.locator('#buyForm input[name="qty"]').fill('2');
+  await page.locator('#buyForm input[name="price"]').fill('50');
+  await page.locator('#buyForm input[name="date"]').fill('2026-12-31');
+  await page.locator('#buyForm button').click();
+
+  await page.locator('[data-tab="external"]').click();
+  await page.locator('#externalForm input[name="site"]').fill('Site Test');
+  await page.locator('#externalForm select[name="item"]').selectOption('Clamp');
+  await page.locator('#externalForm input[name="supplier"]').fill('New Supplier');
+  await page.locator('#externalForm input[name="qty"]').fill('2');
+  await page.locator('#externalForm input[name="price"]').fill('30');
+  await page.locator('#externalForm input[name="supplierCost"]').fill('20');
+  await page.locator('#externalForm input[name="date"]').fill('2026-12-31');
+  await page.locator('#externalForm button').click();
+
+  await page.locator('[data-tab="supplierReturn"]').click();
+  await page.locator('#supplierReturnForm select[name="externalMove"] option:nth-child(2)').waitFor({state:'attached'});
+  await page.locator('#supplierReturnForm select[name="externalMove"]').selectOption({index:1});
+  await page.locator('#supplierReturnForm input[name="qty"]').fill('1');
+  await page.locator('#supplierReturnForm input[name="date"]').fill('2026-12-31');
+  await page.locator('#supplierReturnForm button').click();
+
+  await page.locator('[data-tab="suppliers"]').click();
+  await page.locator('#supplierPaymentForm input[name="supplier"]').fill('New Supplier');
+  await page.locator('#supplierPaymentForm input[name="amount"]').fill('120');
+  await page.locator('#supplierPaymentForm input[name="date"]').fill('2026-12-31');
+  await page.locator('#supplierPaymentForm button').click();
+
+  await page.locator('#supplierStatementSearch').fill('New Supplier');
+  await page.locator('#supplierStatementBtn').click();
+  await expect(page.locator('#supplierStatement')).toContainText('0 ج');
+
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(state.suppliers.some(s => s.name === 'Legacy Supplier')).toBeTruthy();
+  expect(state.suppliers.some(s => s.name === 'New Supplier')).toBeTruthy();
+  expect(state.supplierPayments).toHaveLength(1);
+  expect(state.moves.find(m => m.type === 'external').supplierCost).toBe(20);
+  expect(state.moves.find(m => m.type === 'supplierReturn').supplierCost).toBe(20);
+
+  await page.locator('[data-tab="sites"]').click();
+  await page.locator('#siteSearch').fill('Site Test');
+  await page.locator('#siteStatement').click();
+  await expect(page.locator('#siteReport')).toContainText('60 ج');
+});
