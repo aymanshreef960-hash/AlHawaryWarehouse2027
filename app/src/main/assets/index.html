@@ -152,7 +152,7 @@ function validateBackup(p){
 $('exportBtn').addEventListener('click',()=>{
  try{const exportedAt=new Date().toISOString(),base={app:'AlHawaryWarehouse2027',schema:4,exportedAt,data:db},payload={...base,checksum:checksum(base)};
  const json=JSON.stringify(payload,null,2);
- if(window.Android&&typeof window.Android.downloadBackup==='function'){window.Android.downloadBackup(json,exportedAt);return;}
+ if(window.Android&&typeof window.Android.downloadBackup==='function'){window.Android.downloadBackup(json,exportedAt);localStorage.setItem(BACKUP_META_KEY,exportedAt);renderBackupStatus();$('backupStatus').textContent='تم تجهيز النسخة الاحتياطية للحفظ. آخر نسخة: '+new Date(exportedAt).toLocaleString('ar-EG');return;}
  const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AlHawary-Warehouse-Backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  localStorage.setItem(BACKUP_META_KEY,exportedAt);renderBackupStatus();$('backupStatus').textContent='تم تجهيز النسخة الاحتياطية للتنزيل. آخر نسخة: '+new Date(exportedAt).toLocaleString('ar-EG');
  }catch(err){alert('تعذر إنشاء النسخة الاحتياطية: '+err.message);}
