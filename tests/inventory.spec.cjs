@@ -46,7 +46,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   expect(db.items[0].qty).toBe(11);
 
   await page.locator('[data-tab="return"]').click();
-  await page.locator('#returnForm select[name="issue"] option:nth-child(2)').waitFor();
+  await page.locator('#returnForm select[name="issue"] option:nth-child(2)').waitFor({ state: 'attached' });
   await page.locator('#returnForm select[name="issue"]').selectOption({ index: 1 });
   await page.locator('#returnForm input[name="qty"]').fill('1');
   await page.locator('#returnForm input[name="date"]').fill('2026-12-30');
@@ -66,7 +66,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   expect(db.items[0].qty).toBe(12);
 
   await page.locator('[data-tab="supplierReturn"]').click();
-  await page.locator('#supplierReturnForm select[name="externalMove"] option:nth-child(2)').waitFor();
+  await page.locator('#supplierReturnForm select[name="externalMove"] option:nth-child(2)').waitFor({ state: 'attached' });
   await page.locator('#supplierReturnForm select[name="externalMove"]').selectOption({ index: 1 });
   await page.locator('#supplierReturnForm input[name="qty"]').fill('1');
   await page.locator('#supplierReturnForm input[name="date"]').fill('2026-12-30');
@@ -86,7 +86,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   expect(db.items[0].qty).toBe(10);
 
   await page.locator('[data-tab="saleReturn"]').click();
-  await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor();
+  await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor({ state: 'attached' });
   await page.locator('#saleReturnForm select[name="sale"]').selectOption({ index: 1 });
   await page.locator('#saleReturnForm input[name="qty"]').fill('1');
   await page.locator('#saleReturnForm input[name="date"]').fill('2026-12-30');
@@ -107,7 +107,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   expect(db.items[0].qty).toBe(11);
 
   await page.locator('[data-tab="saleReturn"]').click();
-  await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor();
+  await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor({ state: 'attached' });
   const externalSale = await page.locator('#saleReturnForm select[name="sale"] option').evaluateAll(os => os.find(o => o.textContent.includes('مورد خارجي')).value);
   await page.locator('#saleReturnForm select[name="sale"]').selectOption(externalSale);
   await page.locator('#saleReturnForm input[name="qty"]').fill('1');
