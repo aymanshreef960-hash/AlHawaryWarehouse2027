@@ -89,7 +89,8 @@
 <script>
 (function(){
 'use strict';
-const KEY='alhawary_warehouse_2027_v2';\nconst BACKUP_META_KEY='alhawary_warehouse_2027_last_backup';
+const KEY='alhawary_warehouse_2027_v2';
+const BACKUP_META_KEY='alhawary_warehouse_2027_last_backup';
 const blank=()=>({schema:3,items:[],moves:[],payments:[],settings:{company:'الهواري',logo:'',whatsapp:''}});
 let db=blank();
 try{const raw=localStorage.getItem(KEY);if(raw){const old=JSON.parse(raw);if(old&&typeof old==='object'){db={...blank(),...old,settings:{...blank().settings,...(old.settings||{})}};if(!Array.isArray(db.items))db.items=[];if(!Array.isArray(db.moves))db.moves=[];if(!Array.isArray(db.payments))db.payments=[];}}}catch(e){alert('تعذر قراءة البيانات المحفوظة. لم يتم استبدالها.');}
@@ -136,7 +137,8 @@ function validateBackup(p){
  const allowed=['buy','issue','return','saleReturn','external','supplierReturn','sale','opening'];
  if(d.moves.some(m=>!m||typeof m.id!=='string'||!allowed.includes(m.type)||!Number.isFinite(Number(m.qty))||Number(m.qty)<=0||!Number.isFinite(Number(m.price))))throw Error('سجل حركة غير سليم');
  if(d.payments.some(x=>!x||typeof x.site!=='string'||!Number.isFinite(Number(x.amount))||Number(x.amount)<=0))throw Error('سجل دفعة غير سليم');
- if(p.schema===4&&!p.checksum)throw Error('النسخة لا تحتوي على بصمة سلامة');\n if(p.checksum&&p.checksum!==checksum({app:p.app,schema:p.schema,exportedAt:p.exportedAt,data:p.data}))throw Error('فشل فحص سلامة النسخة (checksum)');
+ if(p.schema===4&&!p.checksum)throw Error('النسخة لا تحتوي على بصمة سلامة');
+ if(p.checksum&&p.checksum!==checksum({app:p.app,schema:p.schema,exportedAt:p.exportedAt,data:p.data}))throw Error('فشل فحص سلامة النسخة (checksum)');
  return {...blank(),...d,settings:{...blank().settings,...d.settings}};
 }
 $('exportBtn').addEventListener('click',()=>{
