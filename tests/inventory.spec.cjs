@@ -200,5 +200,5 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   const whatsappPopupPromise = page.waitForEvent('popup');
   await page.locator('#sendSiteWhatsApp').click();
   const whatsappPopup = await whatsappPopupPromise;
-  await expect(whatsappPopup).toHaveURL(/wa\.me\/201012345678/);
+  await expect(whatsappPopup).toHaveURL(/phone=201012345678/);
 });
