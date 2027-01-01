@@ -158,3 +158,46 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).items[0].qty)).toBe(11);
   expect(await page.evaluate(() => localStorage.getItem('alhawary_warehouse_2027_last_backup'))).toBeTruthy();
 });
+
+
+test('site purchase receipt printing and registered-client WhatsApp sharing', async ({ page }) => {
+  await page.goto('http://127.0.0.1:8765/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  page.on('dialog', async dialog => { if (dialog.type() === 'prompt') await dialog.accept(''); else await dialog.accept(); });
+
+  await page.locator('[data-tab="sitePurchase"]').click();
+  await page.locator('#sitePurchaseForm input[name="site"]').fill('Site Receipt A');
+  await page.locator('#sitePurchaseForm tbody input[name="item"]').fill('Scaffold Clamp');
+  await page.locator('#sitePurchaseForm input[name="supplier"]').fill('Supplier Receipt A');
+  await page.locator('#sitePurchaseForm tbody input[name="qty"]').fill('3');
+  await page.locator('#sitePurchaseForm tbody input[name="price"]').fill('25');
+  await page.locator('#sitePurchaseForm tbody input[name="supplierCost"]').fill('18');
+  await page.locator('#sitePurchaseForm input[name="date"]').fill('2027-01-02');
+  await page.locator('#sitePurchaseForm button[type="submit"]').click();
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).moves.filter(m => m.type === 'sitePurchase').length)).toBe(1);
+
+  const receiptPopupPromise = page.waitForEvent('popup');
+  await page.locator('#sitePurchasePrint').click();
+  const receiptPopup = await receiptPopupPromise;
+  await expect(receiptPopup.locator('body')).toContainText('إذن مشتريات موجه إلى موقع');
+  await expect(receiptPopup.locator('body')).toContainText('Site Receipt A');
+  await expect(receiptPopup.locator('body')).toContainText('العودة للقائمة الرئيسية');
+
+  await page.locator('[data-tab="sites"]').click();
+  await page.locator('#siteSearch').fill('Site Receipt A');
+  await page.locator('#siteCustomer').fill('عميل تجريبي');
+  await page.locator('#siteCustomerPhone').fill('01012345678');
+  await page.locator('#siteStatement').click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(saved.siteClients['Site Receipt A']).toBe('عميل تجريبي');
+  expect(saved.siteClientPhones['عميل تجريبي']).toBe('01012345678');
+
+  await page.locator('#siteWhatsApp').click();
+  await expect(page.locator('#registeredClientSelect option')).toContainText(['عميل تجريبي']);
+  await expect(page.locator('#siteWhatsAppPhone')).toHaveValue('01012345678');
+  const whatsappPopupPromise = page.waitForEvent('popup');
+  await page.locator('#sendSiteWhatsApp').click();
+  const whatsappPopup = await whatsappPopupPromise;
+  await expect(whatsappPopup).toHaveURL(/wa\.me\/201012345678/);
+});
