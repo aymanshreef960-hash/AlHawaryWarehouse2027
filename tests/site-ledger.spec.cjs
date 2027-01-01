@@ -60,7 +60,7 @@ test('site ledger keeps supplier origins separate, consumes the chosen supply, a
   expect(vendorReturn.destination).toBe('supplier');
   expect(state.items[0].qty).toBe(10);
 
-  await page.locator('#returnForm select[name="issue"]').evaluate(el => { el.value = 'origin-owned'; el.dispatchEvent(new Event('change', {bubbles:true})); });
+  await chooseSearchOption(page, '#returnForm select[name="issue"]', 'origin-owned');
   await page.locator('#returnDestination').selectOption('warehouse');
   await page.locator('#returnForm input[name="qty"]').fill('1');
   await page.locator('#returnForm input[name="date"]').fill('2027-01-03');
