@@ -174,7 +174,7 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   await page.locator('#sitePurchaseForm tbody input[name="price"]').fill('25');
   await page.locator('#sitePurchaseForm tbody input[name="supplierCost"]').fill('18');
   await page.locator('#sitePurchaseForm input[name="date"]').fill('2027-01-02');
-  await page.locator('#sitePurchaseForm button[type="submit"]').click();
+  await page.locator('#sitePurchaseForm button.wide').click();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).moves.filter(m => m.type === 'sitePurchase').length)).toBe(1);
 
   const receiptPopupPromise = page.waitForEvent('popup');
@@ -194,7 +194,7 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   expect(saved.siteClientPhones['عميل تجريبي']).toBe('01012345678');
 
   await page.locator('#siteWhatsApp').click();
-  await expect(page.locator('#registeredClientSelect option')).toContainText(['عميل تجريبي']);
+  await expect(page.locator('#registeredClientSelect option').filter({ hasText: 'عميل تجريبي' })).toHaveCount(1);
   await expect(page.locator('#siteWhatsAppPhone')).toHaveValue('01012345678');
   const whatsappPopupPromise = page.waitForEvent('popup');
   await page.locator('#sendSiteWhatsApp').click();
