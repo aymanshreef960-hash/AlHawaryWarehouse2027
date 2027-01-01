@@ -25,7 +25,7 @@
 <div class="field"><label>اسم الصنف</label><input name="name" required maxlength="120" placeholder="كليبسات"></div>
 <div class="field"><label>رقم الصنف</label><input value="يُحدد تلقائيًا عند الحفظ" readonly></div>
 <div class="field"><label>الكمية الافتتاحية</label><input name="qty" type="number" min="0" step=".01" placeholder="أدخل الكمية" required></div>
-<div class="field"><label>الوحدة</label><input name="unit" placeholder="قطعة / متر / عدد" value="عدد"></div>
+<div class="field"><label>الوحدة</label><input name="unit" placeholder="قطعة / متر / عدد" value="عدد"></div><div class="field"><label>سعر التكلفة للوحدة (جنيه)</label><input name="price" type="number" min="0" step=".01" placeholder="أدخل سعر التكلفة" value="0"></div>
 <div class="field"><label>سعر البيع (جنيه)</label><input name="salePrice" type="number" min="0" step=".01" placeholder="أدخل سعر البيع"></div><div class="field"><label>سعر الإيجار (جنيه)</label><input name="rentPrice" type="number" min="0" step=".01" placeholder="أدخل سعر الإيجار"></div>
 </div><button class="wide">حفظ الصنف</button></form></div>
 <div class="panel"><h2>إضافة كمية إلى صنف موجود</h2><form id="stockAddForm"><div class="grid"><div class="field"><label>اختر الصنف</label><select name="itemId" required><option value="">اختر صنفًا من المخزن</option></select></div><div class="field"><label>الرصيد الحالي</label><input id="stockCurrentQty" readonly placeholder="اختر الصنف"></div><div class="field"><label>الكمية الإضافية</label><input name="qty" type="number" min=".01" step=".01" required placeholder="أدخل الكمية"></div></div><button class="wide">تأكيد إضافة الكمية</button></form><p class="muted">تُضاف الكمية إلى رصيد الصنف دون تغيير تكلفة الوحدة أو سعر البيع أو سعر الإيجار، مع تسجيل حركة إضافة مستقلة.</p></div>
@@ -263,7 +263,7 @@ function editPaymentRecord(id){
  if(amount>total.charges-total.credits-otherPaid)return alert('المبلغ أكبر من الرصيد المستحق للموقع');
  p.site=site.trim();p.amount=amount;p.date=date;p.notes=notes.trim();save();alert('تم تعديل الدفعة.');
 }
-$('itemForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,name=field(f,'name'),qty=num(field(f,'qty')),price=num(field(f,'price'));if(!name)return;const x={id:uid(),name,code:nextItemCode(),qty,unit:field(f,'unit')||'عدد',price:0,salePrice:num(field(f,'salePrice')),rentPrice:num(field(f,'rentPrice'))};db.items.push(x);if(qty>0)addMove({type:'opening',itemId:x.id,itemName:x.name,qty,price:0,site:'المخزن'});f.reset();save();});
+$('itemForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,name=field(f,'name'),qty=num(field(f,'qty')),price=num(field(f,'price'));if(!name)return;const x={id:uid(),name,code:nextItemCode(),qty,unit:field(f,'unit')||'عدد',price:num(field(f,'price')),salePrice:num(field(f,'salePrice')),rentPrice:num(field(f,'rentPrice'))};db.items.push(x);if(qty>0)addMove({type:'opening',itemId:x.id,itemName:x.name,qty,price:0,site:'المخزن'});f.reset();save();});
 $('stockAddForm').addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=item(field(f,'itemId')),qty=num(field(f,'qty'));if(!x||qty<=0)return alert('اختر صنفًا وأدخل كمية صحيحة');x.qty=num(x.qty)+qty;addMove({type:'opening',itemId:x.id,itemName:x.name,qty,price:0,site:'المخزن',notes:'إضافة كمية يدوية'});f.reset();$('stockCurrentQty').value='';save();alert('تمت إضافة الكمية إلى رصيد الصنف بنجاح.');});
 document.querySelector('#stockAddForm select[name="itemId"]').addEventListener('change',e=>{const x=item(e.target.value);$('stockCurrentQty').value=x?num(x.qty):'';});
 
