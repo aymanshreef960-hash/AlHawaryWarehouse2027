@@ -14,7 +14,7 @@ test('purchase form accepts multiple lines and posts each item separately', asyn
   await second.locator('input[name="item"]').fill('Pipe 3m');
   await second.locator('input[name="qty"]').fill('3');
   await second.locator('input[name="price"]').fill('60');
-  await form.locator('button[type="submit"]').click();
+  await form.locator('button').click();
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
   expect(state.items.find(x => x.name === 'Pipe 6m').qty).toBe(4);
   expect(state.items.find(x => x.name === 'Pipe 3m').qty).toBe(3);
@@ -37,7 +37,7 @@ test('supplier purchase return reduces warehouse stock and supplier balance', as
   await page.locator('#buyReturnForm input[name="date"]').fill('2027-01-01');
   await page.locator('#buyReturnRows tr').first().locator('select').selectOption('buy-original');
   await page.locator('#buyReturnRows tr').first().locator('input[type="number"]').fill('2');
-  await page.locator('#buyReturnForm button[type="submit"]').click();
+  await page.locator('#buyReturnForm button').click();
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
   expect(state.items[0].qty).toBe(8);
   expect(state.moves.filter(x => x.type === 'buyReturn')).toHaveLength(1);
