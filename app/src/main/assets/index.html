@@ -208,7 +208,7 @@ function initDatePickers(){
   year.innerHTML=[...years].sort((a,b)=>a-b).map(y=>'<option value="'+y+'">'+y.toLocaleString('ar-EG',{useGrouping:false})+'</option>').join('');
   const shortcuts=document.createElement('div');shortcuts.className='date-shortcuts';
   [['اليوم',0],['أمس',-1],['غدًا',1]].forEach(([label,delta])=>{const b=document.createElement('button');b.type='button';b.className='btn2';b.textContent=label;b.addEventListener('click',()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+delta);setValue(iso(d.getFullYear(),d.getMonth()+1,d.getDate()));});shortcuts.append(b);});
-  native.classList.add('date-native-hidden');native.type='hidden';native.required=false;native.defaultValue=initial;
+  native.classList.remove('date-native-hidden');native.type='date';native.required=true;native.defaultValue=initial;
   native.parentNode.insertBefore(wrap,native);wrap.append(picker,shortcuts,native);
   function fillDays(selected){const y=+year.value,m=+month.value,max=new Date(y,m,0).getDate();day.innerHTML=Array.from({length:max},(_,i)=>'<option value="'+(i+1)+'">'+fmt(i+1)+'</option>').join('');day.value=String(Math.min(selected||1,max));}
   function setValue(v){const p=parse(v);if(!p||!valid(p.y,p.m,p.d)){native.value='';return;}year.value=String(p.y);month.value=String(p.m);fillDays(p.d);day.value=String(p.d);native.value=v;native.dispatchEvent(new Event('change',{bubbles:true}));}
