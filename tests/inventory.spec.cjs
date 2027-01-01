@@ -213,3 +213,39 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   const whatsappPopup = await whatsappPopupPromise;
   await expect(whatsappPopup).toHaveURL(/phone=201012345678/);
 });
+
+
+test('rental offer PDF preview, WhatsApp action and return to original offer', async ({ page }) => {
+  await page.goto('http://127.0.0.1:8765/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  page.on('dialog', async dialog => { if (dialog.type() === 'prompt') await dialog.accept(''); else await dialog.accept(); });
+
+  await page.locator('[data-tab="rentQuote"]').click();
+  await page.locator('#rentQuoteForm input[name="customer"]').fill('Rental Client A');
+  await page.locator('#rentQuoteForm input[name="phone"]').fill('01012345678');
+  await page.locator('#rentQuoteForm input[name="date"]').fill('2027-01-02');
+  await page.locator('#rentQuoteForm input[name="duration"]').fill('أسبوع');
+  await page.locator('#rentQuoteRows .rq-name').first().fill('سقالة');
+  await page.locator('#rentQuoteRows .rq-qty').first().fill('4');
+  await page.locator('#rentQuoteRows .rq-price').first().fill('100');
+  await page.locator('#rentQuoteForm button[type="submit"]').click();
+
+  const quote = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).rentalQuotes[0]);
+  expect(quote.customer).toBe('Rental Client A');
+  const card = page.locator('#rent-quote-' + quote.id);
+  await expect(card).toBeVisible();
+  await card.locator('.rq-print').click();
+  await expect(page.locator('#appPrintPreview')).toBeVisible();
+  await expect(page.frameLocator('#appPrintFrame').locator('body')).toContainText('Rental Client A');
+  await expect(page.frameLocator('#appPrintFrame').locator('body')).toContainText('سقالة');
+  await expect(page.locator('#appPrintSave')).toBeVisible();
+  await expect(page.locator('#appPrintWhatsApp')).toBeVisible();
+  await expect(page.locator('#appPrintBack')).toHaveText('رجوع لعرض الإيجار الأصلي');
+  await page.locator('#appPrintBack').click();
+  await expect(page.locator('#appPrintPreview')).toBeHidden();
+  await expect(page.locator('[data-tab="rentQuote"]')).toHaveClass(/active/);
+  await expect(card).toBeVisible();
+  await expect(card.locator('.rq-print')).toBeVisible();
+  await expect(card.locator('.rq-whatsapp')).toBeVisible();
+});
