@@ -5,7 +5,6 @@ async function chooseSearchOption(page, selectSelector, value) {
   const label = await select.locator('option').evaluateAll((opts, wanted) => opts.find(o => o.value === wanted)?.textContent || '', value);
   if (!label) throw new Error('Search option not found for ' + selectSelector + ': ' + value);
   await page.locator(selectSelector).evaluate(el => { el.style.display = 'block'; el.style.position = 'absolute'; el.style.left = '-10000px'; });
-  await page.locator(selectSelector).locator('option').first().waitFor({ state: 'attached' });
   const input = page.locator('input[data-search-for="' + (await select.getAttribute('data-search-key')) + '"]');
   await input.fill(label);
   await expect(select).toHaveValue(value);
