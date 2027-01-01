@@ -1,5 +1,16 @@
 const { test, expect } = require('@playwright/test');
 
+async function chooseSearchOption(page, selectSelector, value) {
+  const select = page.locator(selectSelector);
+  const label = await select.locator('option').evaluateAll((opts, wanted) => opts.find(o => o.value === wanted)?.textContent || '', value);
+  if (!label) throw new Error('Search option not found for ' + selectSelector + ': ' + value);
+  await page.locator(selectSelector).evaluate(el => { el.style.display = 'block'; el.style.position = 'absolute'; el.style.left = '-10000px'; });
+  await page.locator(selectSelector).locator('option').first().waitFor();
+  const input = page.locator('input[data-search-for="' + (await select.getAttribute('data-search-key')) + '"]');
+  await input.fill(label);
+  await expect(select).toHaveValue(value);
+}
+
 test('supplier registry migrates legacy vendors and tracks purchases, external costs, returns, and payments', async ({ page }) => {
   test.setTimeout(120000);
   await page.addInitScript(() => {
@@ -30,7 +41,7 @@ test('supplier registry migrates legacy vendors and tracks purchases, external c
 
   await page.locator('[data-tab="external"]').click();
   await page.locator('#externalForm input[name="site"]').fill('Site Test');
-  await page.locator('#externalForm select[name="item"]').selectOption('Clamp');
+  await chooseSearchOption(page, '#externalForm select[name="item"]', 'Clamp');
   await page.locator('#externalForm input[name="supplier"]').fill('New Supplier');
   await page.locator('#externalForm input[name="qty"]').fill('2');
   await page.locator('#externalForm input[name="price"]').fill('30');
@@ -40,7 +51,7 @@ test('supplier registry migrates legacy vendors and tracks purchases, external c
 
   await page.locator('[data-tab="supplierReturn"]').click();
   await page.locator('#supplierReturnForm select[name="externalMove"] option:nth-child(2)').waitFor({state:'attached'});
-  await page.locator('#supplierReturnForm select[name="externalMove"]').selectOption({index:1});
+  await chooseSearchOption(page, '#supplierReturnForm select[name="externalMove"]', await page.locator('#supplierReturnForm select[name="externalMove"] option').nth(1).getAttribute('value'));
   await page.locator('#supplierReturnForm input[name="qty"]').fill('1');
   await page.locator('#supplierReturnForm input[name="date"]').fill('2026-12-31');
   await page.locator('#supplierReturnForm button').click();
