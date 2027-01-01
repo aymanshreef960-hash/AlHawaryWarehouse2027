@@ -1,5 +1,16 @@
 const { test, expect } = require('@playwright/test');
 
+async function chooseSearchOption(page, selectSelector, value) {
+  const select = page.locator(selectSelector);
+  const label = await select.locator('option').evaluateAll((opts, wanted) => opts.find(o => o.value === wanted)?.textContent || '', value);
+  if (!label) throw new Error('Search option not found for ' + selectSelector + ': ' + value);
+  await page.locator(selectSelector).evaluate(el => { el.style.display = 'block'; el.style.position = 'absolute'; el.style.left = '-10000px'; });
+  await page.locator(selectSelector).locator('option').first().waitFor();
+  const input = page.locator('input[data-search-for="' + (await select.getAttribute('data-search-key')) + '"]');
+  await input.fill(label);
+  await expect(select).toHaveValue(value);
+}
+
 test('purchase form accepts multiple lines and posts each item separately', async ({ page }) => {
   await page.goto('http://127.0.0.1:8765/');
   await page.locator('[data-tab="buy"]').click();
@@ -35,7 +46,7 @@ test('supplier purchase return reduces warehouse stock and supplier balance', as
   await page.locator('[data-tab="buyReturn"]').click();
   await page.locator('#buyReturnForm input[name="supplier"]').fill('Vendor A');
   await page.locator('#buyReturnForm input[name="date"]').fill('2027-01-01');
-  await page.locator('#buyReturnRows tr').first().locator('select').selectOption('buy-original');
+  await chooseSearchOption(page, '#buyReturnRows tr:first-child .buy-return-origin', 'buy-original');
   await page.locator('#buyReturnRows tr').first().locator('input[type="number"]').fill('2');
   await page.locator('#buyReturnForm button').click();
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
