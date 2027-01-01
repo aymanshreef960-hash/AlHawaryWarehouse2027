@@ -118,7 +118,7 @@ const BACKUP_META_KEY='alhawary_warehouse_2027_last_backup';
 const blank=()=>({schema:4,items:[],moves:[],payments:[],rentalQuotes:[],suppliers:[],supplierPayments:[],siteClients:{},settings:{company:'الهواري',logo:'',whatsapp:''}});
 let db=blank();
 try{const raw=localStorage.getItem(KEY);if(raw){const old=JSON.parse(raw);if(old&&typeof old==='object'){db={...blank(),...old,settings:{...blank().settings,...(old.settings||{})}};if(!Array.isArray(db.items))db.items=[];if(!Array.isArray(db.moves))db.moves=[];if(!Array.isArray(db.payments))db.payments=[];if(!Array.isArray(db.rentalQuotes))db.rentalQuotes=[];if(!Array.isArray(db.suppliers))db.suppliers=[];if(!Array.isArray(db.supplierPayments))db.supplierPayments=[];}}}catch(e){alert('تعذر قراءة البيانات المحفوظة. لم يتم استبدالها.');}
-const $=id=>document.getElementById(id), num=v=>Number(v)||0, money=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})+' ج', today=()=>new Date().toISOString().slice(0,10), uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const $=id=>document.getElementById(id), num=v=>Number(v)||0, money=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})+' ج', today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}, uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));renderAll();}catch(e){alert('تعذر الحفظ. قد تكون مساحة التخزين ممتلئة؛ صدّر نسخة احتياطية ولا تحذف بيانات التطبيق.');}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function item(id){return db.items.find(x=>x.id===id);}function ensureItem(name){const clean=String(name||'').trim();if(!clean)return null;let x=findItemByName(clean);if(x)return x;x={id:uid(),name:clean,code:nextItemCode(),unit:'عدد',qty:0,price:0,salePrice:0,rentPrice:0};db.items.push(x);return x;}function nextItemCode(){const used=new Set(db.items.map(x=>String(x.code||'').trim()));let n=1,code='';do{code='HW-'+String(n++).padStart(4,'0');}while(used.has(code));return code;}function findItemByName(name){const n=String(name||'').trim().toLocaleLowerCase();return db.items.find(x=>String(x.name||'').trim().toLocaleLowerCase()===n);}
@@ -205,7 +205,7 @@ function initDatePickers(){
   month.innerHTML=months.map((n,i)=>'<option value="'+(i+1)+'">'+fmt(i+1)+' - '+n+'</option>').join('');
   const yNow=new Date().getFullYear(),years=new Set();for(let y=Math.min(2020,yNow-10);y<=yNow+8;y++)years.add(y);
   const parsed=parse(initial);if(parsed)years.add(parsed.y);
-  year.innerHTML=[...years].sort((a,b)=>a-b).map(y=>'<option value="'+y+'">'+fmt(y)+'</option>').join('');
+  year.innerHTML=[...years].sort((a,b)=>a-b).map(y=>'<option value="'+y+'">'+y.toLocaleString('ar-EG',{useGrouping:false})+'</option>').join('');
   const shortcuts=document.createElement('div');shortcuts.className='date-shortcuts';
   [['اليوم',0],['أمس',-1],['غدًا',1]].forEach(([label,delta])=>{const b=document.createElement('button');b.type='button';b.className='btn2';b.textContent=label;b.addEventListener('click',()=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+delta);setValue(iso(d.getFullYear(),d.getMonth()+1,d.getDate()));});shortcuts.append(b);});
   native.classList.add('date-native-hidden');native.type='hidden';native.required=false;native.defaultValue=initial;
