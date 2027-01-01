@@ -50,7 +50,8 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="issue"]').click();
   await page.locator('#issueForm input[name="site"]').fill('Site A');
-  await chooseSearchOption(page, '#issueForm select[name="item"]', id);
+  // Issue items are entered in the dynamic multi-line table, not the legacy select.
+  await page.locator('#issueForm tbody input[name="item"]').fill('Clamp Edited');
   await page.locator('#issueForm input[name="qty"]').fill('4');
   await page.locator('#issueForm input[name="price"]').fill('10');
   await page.locator('#issueForm input[name="date"]').fill('2026-12-30');
@@ -69,7 +70,8 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="external"]').click();
   await page.locator('#externalForm input[name="site"]').fill('Site A');
-  await chooseSearchOption(page, '#externalForm select[name="item"]', id);
+  // External supply also uses the dynamic multi-line item table.
+  await page.locator('#externalForm tbody input[name="item"]').fill('Clamp Edited');
   await page.locator('#externalForm input[name="supplier"]').fill('External Supplier');
   await page.locator('#externalForm input[name="qty"]').fill('3');
   await page.locator('#externalForm input[name="price"]').fill('8');
