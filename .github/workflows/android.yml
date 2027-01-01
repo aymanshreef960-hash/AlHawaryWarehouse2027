@@ -43,7 +43,7 @@ jobs:
           cp app/src/main/assets/index.html test-site/index.html
           cp web/manifest.webmanifest web/sw.js web/icon.svg test-site/
           python3 -m http.server 8765 --directory test-site >/tmp/webserver.log 2>&1 &
-          npx playwright test
+          npx playwright test || { echo '=== Playwright failure contexts ==='; for f in test-results/*/error-context.md; do echo "--- $f ---"; sed -n '1,220p' "$f"; done; exit 1; }
       - name: Verify committed Gradle Wrapper
         run: |
           test -s gradle/wrapper/gradle-wrapper.jar
