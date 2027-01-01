@@ -148,3 +148,55 @@ test('comprehensive report search opens a full site statement with supplier bala
   expect(sharedText).toContain('دفعة المورد Supplier One');
   expect(sharedText).toContain('100 ج');
 });
+
+
+test('site issue and client payment save customer identity, phone, payment amount and remaining balance', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('alhawary_warehouse_2027_v2', JSON.stringify({
+      schema: 4,
+      items: [{id:'item-1',name:'Scaffold Clamp',code:'HW-0001',unit:'عدد',qty:10,price:20}],
+      moves: [{id:'origin-1',type:'issue',itemId:'item-1',itemName:'Scaffold Clamp',qty:4,price:100,site:'Site Client Test',date:'2027-01-01'}],
+      payments:[],rentalQuotes:[],suppliers:[],supplierPayments:[],
+      siteClients:{},siteClientPhones:{},settings:{company:'الهواري'}
+    }));
+  });
+  await page.goto('http://127.0.0.1:8765/');
+
+  await page.locator('[data-tab="issue"]').click();
+  await expect(page.locator('#issueForm input[name="customer"]')).toBeVisible();
+  await page.locator('#issueForm input[name="site"]').fill('Site Client Test');
+  await page.locator('#issueForm input[name="customer"]').fill('Client Test');
+  await page.locator('#issueForm input[name="customerPhone"]').fill('01012345678');
+  await expect(page.locator('#issueForm select[name="item"]').first()).toBeVisible();
+
+  await page.locator('[data-tab="sites"]').click();
+  await page.locator('#paymentForm input[name="site"]').fill('Site Client Test');
+  await page.locator('#paymentForm input[name="customer"]').fill('Client Test');
+  await page.locator('#paymentForm input[name="customerPhone"]').fill('01012345678');
+  await page.locator('#paymentForm input[name="amount"]').fill('150');
+  await page.locator('#paymentForm input[name="date"]').fill('2027-01-02');
+  await expect(page.locator('#paymentBalance')).toContainText('المتبقي بعد الدفع: 250 ج');
+  await page.locator('#paymentForm button').click();
+
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(state.siteClients['Site Client Test']).toBe('Client Test');
+  expect(state.siteClientPhones['Client Test']).toBe('01012345678');
+  expect(state.payments[0]).toMatchObject({
+    site:'Site Client Test',customer:'Client Test',customerPhone:'01012345678',amount:150,balanceAfter:250
+  });
+
+  await page.locator('#siteSearch').fill('Site Client Test');
+  await page.locator('#siteCustomer').fill('Client Test');
+  await page.locator('#siteCustomerPhone').fill('01012345678');
+  await page.locator('#siteStatement').click();
+  await expect(page.locator('#siteReport')).toContainText('Client Test');
+  await expect(page.locator('#siteReport')).toContainText('150');
+  await expect(page.locator('#siteReport')).toContainText('250');
+
+  await page.locator('#sitePrint').click();
+  await expect(page.locator('#appPrintPreview')).toBeVisible();
+  await expect(page.frameLocator('#appPrintFrame').locator('body')).toContainText('Client Test');
+  await page.locator('#appPrintBack').click();
+  await expect(page.locator('#appPrintPreview')).toBeHidden();
+  await expect(page.locator('[data-tab="sites"]')).toHaveClass(/active/);
+});
