@@ -135,6 +135,9 @@ test('comprehensive report search opens a full site statement with supplier bala
   await expect(page.locator('#selectedReportContent')).toContainText('Supplier One');
   await expect(page.locator('#selectedReportContent')).toContainText('Scaffold Clamp');
 
+  await page.locator('#comprehensiveReportSearch').fill('Site Alpha');
+  await page.locator('#comprehensiveReportResults button[data-report-kind="site"]').click();
+
   const popupPromise = page.waitForEvent('popup');
   await page.locator('#selectedReportWhatsApp').click();
   const popup = await popupPromise;
