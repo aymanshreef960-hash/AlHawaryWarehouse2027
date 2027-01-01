@@ -15,7 +15,7 @@ test('supplier registry migrates legacy vendors and tracks purchases, external c
   test.setTimeout(120000);
   await page.addInitScript(() => {
     localStorage.setItem('alhawary_warehouse_2027_v2', JSON.stringify({
-      schema: 3,
+      schema: 4,
       items: [{id:'item-1',name:'Clamp',code:'HW-0001',unit:'عدد',qty:10,price:2,salePrice:0,rentPrice:0}],
       moves: [{id:'legacy-buy',type:'buy',itemId:'item-1',itemName:'Clamp',qty:5,price:10,supplier:'Legacy Supplier',date:'2026-12-30'}],
       payments: [], rentalQuotes: [], settings: {company:'الهواري'}
