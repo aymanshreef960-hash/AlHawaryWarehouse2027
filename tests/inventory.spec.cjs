@@ -5,7 +5,7 @@ async function chooseSearchOption(page, selectSelector, value) {
   const label = await select.locator('option').evaluateAll((opts, wanted) => opts.find(o => o.value === wanted)?.textContent || '', value);
   if (!label) throw new Error('Search option not found for ' + selectSelector + ': ' + value);
   await page.locator(selectSelector).evaluate(el => { el.style.display = 'block'; el.style.position = 'absolute'; el.style.left = '-10000px'; });
-  await page.locator(selectSelector).locator('option').first().waitFor();
+  await page.locator(selectSelector).locator('option').first().waitFor({ state: 'attached' });
   const input = page.locator('input[data-search-for="' + (await select.getAttribute('data-search-key')) + '"]');
   await input.fill(label);
   await expect(select).toHaveValue(value);
@@ -51,7 +51,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="issue"]').click();
   await page.locator('#issueForm input[name="site"]').fill('Site A');
-  await chooseSearchOption(page, '#issueForm select[name="item"]', 'Clamp Edited');
+  await chooseSearchOption(page, '#issueForm select[name="item"]', id);
   await page.locator('#issueForm input[name="qty"]').fill('4');
   await page.locator('#issueForm input[name="price"]').fill('10');
   await page.locator('#issueForm input[name="date"]').fill('2026-12-30');
@@ -70,7 +70,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="external"]').click();
   await page.locator('#externalForm input[name="site"]').fill('Site A');
-  await chooseSearchOption(page, '#externalForm select[name="item"]', 'Clamp Edited');
+  await chooseSearchOption(page, '#externalForm select[name="item"]', id);
   await page.locator('#externalForm input[name="supplier"]').fill('External Supplier');
   await page.locator('#externalForm input[name="qty"]').fill('3');
   await page.locator('#externalForm input[name="price"]').fill('8');
