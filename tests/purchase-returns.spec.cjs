@@ -9,7 +9,7 @@ test('purchase form accepts multiple lines and posts each item separately', asyn
   await form.locator('input[name="item"]').fill('Pipe 6m');
   await form.locator('input[name="qty"]').fill('4');
   await form.locator('input[name="price"]').fill('100');
-  await form.locator('#buyForm input[value="+ إضافة بند"]').click();
+  await form.locator('input[value="+ إضافة بند"]').click();
   const second = form.locator('tbody tr').nth(1);
   await second.locator('input[name="item"]').fill('Pipe 3m');
   await second.locator('input[name="qty"]').fill('3');
