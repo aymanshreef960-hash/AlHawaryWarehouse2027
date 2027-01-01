@@ -164,10 +164,18 @@ test('site issue and client payment save customer identity, phone, payment amoun
 
   await page.locator('[data-tab="issue"]').click();
   await expect(page.locator('#issueForm input[name="customer"]')).toBeVisible();
-  await page.locator('#issueForm input[name="site"]').fill('Site Client Test');
+  await page.locator('#issueForm input[name="site"]').fill('New Site Test');
   await page.locator('#issueForm input[name="customer"]').fill('Client Test');
   await page.locator('#issueForm input[name="customerPhone"]').fill('01012345678');
-  await expect(page.locator('#issueForm select[name="item"]').first()).toBeVisible();
+  await page.locator('#issueForm input[name="item"]').first().fill('Scaffold Clamp');
+  await page.locator('#issueForm input[name="qty"]').first().fill('1');
+  await page.locator('#issueForm input[name="price"]').first().fill('100');
+  await page.locator('#issueForm button[type="submit"], #issueForm button.wide').click();
+  let issueState = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
+  expect(issueState.siteClients['New Site Test']).toBe('Client Test');
+  expect(issueState.moves.find(m => m.site === 'New Site Test')).toMatchObject({
+    customer:'Client Test',customerPhone:'01012345678',qty:1
+  });
 
   await page.locator('[data-tab="sites"]').click();
   await page.locator('#paymentForm input[name="site"]').fill('Site Client Test');
