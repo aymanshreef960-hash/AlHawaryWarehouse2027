@@ -193,7 +193,7 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   await page.locator('[data-tab="settings"]').click();
   const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxioAAAAASUVORK5CYII=', 'base64');
   await page.locator('#logoFile').setInputFiles({name:'company-logo.png',mimeType:'image/png',buffer:tinyPng});
-  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).settings.logo)).toMatch(/^data:image\\/(webp|png|jpeg);base64,/);
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).settings.logo)).toMatch(/^data:image\/(webp|png|jpeg);base64,/);
   await expect(page.locator('#brandLogo')).toBeVisible();
 
   await page.locator('[data-tab="sites"]').click();
