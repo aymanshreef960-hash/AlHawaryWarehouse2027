@@ -177,12 +177,13 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   await page.locator('#sitePurchaseForm button.wide').click();
   await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).moves.filter(m => m.type === 'sitePurchase').length)).toBe(1);
 
-  const receiptPopupPromise = page.waitForEvent('popup');
   await page.locator('#sitePurchasePrint').click();
-  const receiptPopup = await receiptPopupPromise;
-  await expect(receiptPopup.locator('body')).toContainText('إذن مشتريات موجه إلى موقع');
-  await expect(receiptPopup.locator('body')).toContainText('Site Receipt A');
-  await expect(receiptPopup.locator('body')).toContainText('العودة للقائمة الرئيسية');
+  await expect(page.locator('#appPrintPreview')).toBeVisible();
+  const receiptFrame = page.frameLocator('#appPrintFrame');
+  await expect(receiptFrame.locator('body')).toContainText('إذن مشتريات موجه إلى موقع');
+  await expect(receiptFrame.locator('body')).toContainText('Site Receipt A');
+  await page.locator('#appPrintBack').click();
+  await expect(page.locator('#appPrintPreview')).toBeHidden();
 
   await page.locator('[data-tab="sites"]').click();
   await page.locator('#siteSearch').fill('Site Receipt A');
