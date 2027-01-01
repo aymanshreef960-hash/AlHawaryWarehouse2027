@@ -1,4 +1,15 @@
 const { test, expect } = require('@playwright/test');
+
+async function chooseSearchOption(page, selectSelector, value) {
+  const select = page.locator(selectSelector);
+  const label = await select.locator('option').evaluateAll((opts, wanted) => opts.find(o => o.value === wanted)?.textContent || '', value);
+  if (!label) throw new Error('Search option not found for ' + selectSelector + ': ' + value);
+  await page.locator(selectSelector).evaluate(el => { el.style.display = 'block'; el.style.position = 'absolute'; el.style.left = '-10000px'; });
+  await page.locator(selectSelector).locator('option').first().waitFor();
+  const input = page.locator('input[data-search-for="' + (await select.getAttribute('data-search-key')) + '"]');
+  await input.fill(label);
+  await expect(select).toHaveValue(value);
+}
 const { execSync } = require('child_process');
 
 test('stock flows, source-specific returns, and backup integrity', async ({ page }) => {
@@ -40,7 +51,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="issue"]').click();
   await page.locator('#issueForm input[name="site"]').fill('Site A');
-  await page.locator('#issueForm select[name="item"]').selectOption('Clamp Edited');
+  await chooseSearchOption(page, '#issueForm select[name="item"]', 'Clamp Edited');
   await page.locator('#issueForm input[name="qty"]').fill('4');
   await page.locator('#issueForm input[name="price"]').fill('10');
   await page.locator('#issueForm input[name="date"]').fill('2026-12-30');
@@ -50,7 +61,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="return"]').click();
   await page.locator('#returnForm select[name="issue"] option:nth-child(2)').waitFor({ state: 'attached' });
-  await page.locator('#returnForm select[name="issue"]').selectOption({ index: 1 });
+  await chooseSearchOption(page, '#returnForm select[name="issue"]', await page.locator('#returnForm select[name="issue"] option').nth(1).getAttribute('value'));
   await page.locator('#returnForm input[name="qty"]').fill('1');
   await page.locator('#returnForm input[name="date"]').fill('2026-12-30');
   await page.locator('#returnForm button').click();
@@ -59,7 +70,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="external"]').click();
   await page.locator('#externalForm input[name="site"]').fill('Site A');
-  await page.locator('#externalForm select[name="item"]').selectOption('Clamp Edited');
+  await chooseSearchOption(page, '#externalForm select[name="item"]', 'Clamp Edited');
   await page.locator('#externalForm input[name="supplier"]').fill('External Supplier');
   await page.locator('#externalForm input[name="qty"]').fill('3');
   await page.locator('#externalForm input[name="price"]').fill('8');
@@ -70,7 +81,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="supplierReturn"]').click();
   await page.locator('#supplierReturnForm select[name="externalMove"] option:nth-child(2)').waitFor({ state: 'attached' });
-  await page.locator('#supplierReturnForm select[name="externalMove"]').selectOption({ index: 1 });
+  await chooseSearchOption(page, '#supplierReturnForm select[name="externalMove"]', await page.locator('#supplierReturnForm select[name="externalMove"] option').nth(1).getAttribute('value'));
   await page.locator('#supplierReturnForm input[name="qty"]').fill('1');
   await page.locator('#supplierReturnForm input[name="date"]').fill('2026-12-30');
   await page.locator('#supplierReturnForm button').click();
@@ -90,7 +101,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="saleReturn"]').click();
   await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor({ state: 'attached' });
-  await page.locator('#saleReturnForm select[name="sale"]').selectOption({ index: 1 });
+  await chooseSearchOption(page, '#saleReturnForm select[name="sale"]', await page.locator('#saleReturnForm select[name="sale"] option').nth(1).getAttribute('value'));
   await page.locator('#saleReturnForm input[name="qty"]').fill('1');
   await page.locator('#saleReturnForm input[name="date"]').fill('2026-12-30');
   await page.locator('#saleReturnForm button').click();
@@ -112,7 +123,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   await page.locator('[data-tab="saleReturn"]').click();
   await page.locator('#saleReturnForm select[name="sale"] option:nth-child(2)').waitFor({ state: 'attached' });
   const externalSale = await page.locator('#saleReturnForm select[name="sale"] option').evaluateAll(os => os.find(o => o.textContent.includes('مورد خارجي')).value);
-  await page.locator('#saleReturnForm select[name="sale"]').selectOption(externalSale);
+  await chooseSearchOption(page, '#saleReturnForm select[name="sale"]', externalSale);
   await page.locator('#saleReturnForm input[name="qty"]').fill('1');
   await page.locator('#saleReturnForm input[name="date"]').fill('2026-12-30');
   await page.locator('#saleReturnForm button').click();
