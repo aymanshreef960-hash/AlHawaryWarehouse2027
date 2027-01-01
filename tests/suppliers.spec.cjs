@@ -41,7 +41,7 @@ test('supplier registry migrates legacy vendors and tracks purchases, external c
 
   await page.locator('[data-tab="external"]').click();
   await page.locator('#externalForm input[name="site"]').fill('Site Test');
-  await chooseSearchOption(page, '#externalForm select[name="item"]', 'Clamp');
+  await page.locator('#externalForm input[name="item"]').fill('Clamp');
   await page.locator('#externalForm input[name="supplier"]').fill('New Supplier');
   await page.locator('#externalForm input[name="qty"]').fill('2');
   await page.locator('#externalForm input[name="price"]').fill('30');
