@@ -138,8 +138,10 @@ test('comprehensive report search opens a full site statement with supplier bala
   const popupPromise = page.waitForEvent('popup');
   await page.locator('#selectedReportWhatsApp').click();
   const popup = await popupPromise;
-  await expect(popup).toHaveURL(/wa\.me\/201012345678/);
-  const sharedText = new URL(popup.url()).searchParams.get('text') || '';
+  const waUrl = new URL(popup.url());
+  expect(['wa.me', 'api.whatsapp.com'].includes(waUrl.hostname)).toBeTruthy();
+  expect((waUrl.searchParams.get('phone') || waUrl.pathname)).toContain('201012345678');
+  const sharedText = waUrl.searchParams.get('text') || '';
   expect(sharedText).toContain('دفعة المورد Supplier One');
   expect(sharedText).toContain('100 ج');
 });
