@@ -50,6 +50,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="issue"]').click();
   await page.locator('#issueForm input[name="site"]').fill('Site A');
+  await page.locator('#issueForm input[name="customer"]').fill('Customer A');
   // Issue items are entered in the dynamic multi-line table, not the legacy select.
   await page.locator('#issueForm tbody input[name="item"]').fill('Clamp Edited');
   await page.locator('#issueForm input[name="qty"]').fill('4');
@@ -184,6 +185,16 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   await expect(receiptFrame.locator('body')).toContainText('Site Receipt A');
   await page.locator('#appPrintBack').click();
   await expect(page.locator('#appPrintPreview')).toBeHidden();
+  await page.locator('[data-tab="reports"]').click();
+  await page.locator('.site-purchase-print').first().click();
+  await expect(page.locator('#appPrintPreview')).toBeVisible();
+  await expect(page.frameLocator('#appPrintFrame').locator('body')).toContainText('Site Receipt A');
+  await page.locator('#appPrintBack').click();
+  await page.locator('[data-tab="settings"]').click();
+  const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxioAAAAASUVORK5CYII=', 'base64');
+  await page.locator('#logoFile').setInputFiles({name:'company-logo.png',mimeType:'image/png',buffer:tinyPng});
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).settings.logo)).toMatch(/^data:image\\/(webp|png|jpeg);base64,/);
+  await expect(page.locator('#brandLogo')).toBeVisible();
 
   await page.locator('[data-tab="sites"]').click();
   await page.locator('#siteSearch').fill('Site Receipt A');
