@@ -99,7 +99,7 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
   await page.locator('[data-tab="sale"]').click();
   await page.locator('#saleForm input[name="site"]').fill('Site A');
-  await page.locator('#saleForm select[name="item"]').selectOption('Clamp Edited');
+  await page.locator('#saleForm input[name="item"]').fill('Clamp Edited');
   await page.locator('#saleForm select[name="source"]').selectOption('external');
   await page.locator('#saleForm input[name="qty"]').fill('2');
   await page.locator('#saleForm input[name="price"]').fill('12');
