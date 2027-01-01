@@ -138,7 +138,7 @@ test('comprehensive report search opens a full site statement with supplier bala
   const popupPromise = page.waitForEvent('popup');
   await page.locator('#selectedReportWhatsApp').click();
   const popup = await popupPromise;
-  await expect(popup).toHaveURL(/wa\\.me\\/201012345678/);
+  await expect(popup).toHaveURL(/wa\.me\/201012345678/);
   const sharedText = new URL(popup.url()).searchParams.get('text') || '';
   expect(sharedText).toContain('دفعة المورد Supplier One');
   expect(sharedText).toContain('100 ج');
