@@ -132,7 +132,9 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
   db = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')));
   expect(db.items[0].qty).toBe(11);
 
-  await page.locator('[data-tab="reports"]').click();
+  await page.locator('[data-tab="backup"]').click();
+  await expect(page.locator('#exportBtn')).toBeVisible();
+  await expect(page.locator('#restoreFile')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.locator('#exportBtn').click();
   const download = await downloadPromise;
