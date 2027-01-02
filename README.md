@@ -15,3 +15,9 @@ Arabic RTL Android application for Al-Hawary scaffolding warehouse operations.
 The project is built with Java 17 and Android Gradle Plugin. GitHub Actions produces a debug APK artifact for installation testing.
 
 > The repository was initialized as a fresh project. A successful build and on-device testing are required before the APK can be considered ready for daily use.
+
+
+## Parallel installation and data migration
+- The 2027.2 Android build uses application ID `com.alhawary.warehouse2027`, separate from the earlier `com.alhawary.warehouse` package, so both apps can remain installed side by side.
+- Export a validated JSON backup from the existing app and import it into the parallel app using the in-app restore flow.
+- Keep the original app and its data until the imported records, balances, and reports have been checked on the new app.
