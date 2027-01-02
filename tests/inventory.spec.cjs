@@ -188,9 +188,9 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   await page.locator('#appPrintBack').click();
   await expect(page.locator('#appPrintPreview')).toBeHidden();
   await page.locator('[data-tab="reports"]').click();
-  await expect(page.locator('.site-purchase-print').first()).toBeVisible();
-  await page.locator('.site-purchase-print').first().scrollIntoViewIfNeeded();
-  await page.locator('.site-purchase-print').first().click({ timeout: 20000 });
+  await expect(page.locator('#reportList .site-purchase-print').first()).toBeVisible();
+  await page.locator('#reportList .site-purchase-print').first().scrollIntoViewIfNeeded();
+  await page.locator('#reportList .site-purchase-print').first().click({ timeout: 20000 });
   await expect(page.locator('#appPrintPreview')).toBeVisible({ timeout: 20000 });
   await expect(page.frameLocator('#appPrintFrame').locator('body')).toContainText('Site Receipt A');
   await page.locator('#appPrintBack').click();
@@ -232,6 +232,7 @@ test('rental offer PDF preview, WhatsApp action and return to original offer', a
   await page.locator('#rentQuoteForm input[name="phone"]').fill('01012345678');
   await page.locator('#rentQuoteForm input[name="date"]').fill('2027-01-02');
   await page.locator('#rentQuoteForm input[name="duration"]').fill('أسبوع');
+  await expect(page.locator('#rentQuoteRows tr')).toHaveCount(1);
   await page.locator('#rentQuoteRows .rq-name').first().fill('سقالة');
   await page.locator('#rentQuoteRows .rq-qty').first().fill('4');
   await page.locator('#rentQuoteRows .rq-price').first().fill('100');
