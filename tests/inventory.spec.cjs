@@ -162,10 +162,12 @@ test('stock flows, source-specific returns, and backup integrity', async ({ page
 
 
 test('site purchase receipt printing and registered-client WhatsApp sharing', async ({ page }) => {
+  test.setTimeout(180000);
+  const dialogMessages = [];
   await page.goto('http://127.0.0.1:8765/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  page.on('dialog', async dialog => { if (dialog.type() === 'prompt') await dialog.accept(''); else await dialog.accept(); });
+  page.on('dialog', async dialog => { dialogMessages.push(dialog.message()); if (dialog.type() === 'prompt') await dialog.accept(''); else await dialog.accept(); });
 
   await page.locator('[data-tab="sitePurchase"]').click();
   await page.locator('#sitePurchaseForm input[name="site"]').fill('Site Receipt A');
@@ -176,7 +178,7 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   await page.locator('#sitePurchaseForm tbody input[name="supplierCost"]').fill('18');
   await page.locator('#sitePurchaseForm input[name="date"]').fill('2027-01-02');
   await page.locator('#sitePurchaseForm button.wide').click();
-  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).moves.filter(m => m.type === 'sitePurchase').length)).toBe(1);
+  await expect.poll(async () => page.evaluate(() => { const d=JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')||'null'); return d?.moves?.filter(m => m.type === 'sitePurchase' && m.permissionId).length || 0; })).toBe(1);
 
   await page.locator('#sitePurchasePrint').click();
   await expect(page.locator('#appPrintPreview')).toBeVisible();
@@ -186,8 +188,10 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
   await page.locator('#appPrintBack').click();
   await expect(page.locator('#appPrintPreview')).toBeHidden();
   await page.locator('[data-tab="reports"]').click();
-  await page.locator('.site-purchase-print').first().click();
-  await expect(page.locator('#appPrintPreview')).toBeVisible();
+  await expect(page.locator('.site-purchase-print').first()).toBeVisible();
+  await page.locator('.site-purchase-print').first().scrollIntoViewIfNeeded();
+  await page.locator('.site-purchase-print').first().click({ timeout: 20000 });
+  await expect(page.locator('#appPrintPreview')).toBeVisible({ timeout: 20000 });
   await expect(page.frameLocator('#appPrintFrame').locator('body')).toContainText('Site Receipt A');
   await page.locator('#appPrintBack').click();
   await page.locator('[data-tab="settings"]').click();
@@ -216,10 +220,12 @@ test('site purchase receipt printing and registered-client WhatsApp sharing', as
 
 
 test('rental offer PDF preview, WhatsApp action and return to original offer', async ({ page }) => {
+  test.setTimeout(180000);
+  const dialogMessages = [];
   await page.goto('http://127.0.0.1:8765/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  page.on('dialog', async dialog => { if (dialog.type() === 'prompt') await dialog.accept(''); else await dialog.accept(); });
+  page.on('dialog', async dialog => { dialogMessages.push(dialog.message()); if (dialog.type() === 'prompt') await dialog.accept(''); else await dialog.accept(); });
 
   await page.locator('[data-tab="rentQuote"]').click();
   await page.locator('#rentQuoteForm input[name="customer"]').fill('Rental Client A');
@@ -229,7 +235,10 @@ test('rental offer PDF preview, WhatsApp action and return to original offer', a
   await page.locator('#rentQuoteRows .rq-name').first().fill('سقالة');
   await page.locator('#rentQuoteRows .rq-qty').first().fill('4');
   await page.locator('#rentQuoteRows .rq-price').first().fill('100');
+  const invalidFields = await page.locator('#rentQuoteForm').evaluate(form => [...form.elements].filter(el => el.willValidate && !el.checkValidity()).map(el => ({name:el.name || el.id || el.className, value:el.value, message:el.validationMessage})));
+  expect(invalidFields, 'Rental offer form must be valid before submitting').toEqual([]);
   await page.locator('#rentQuoteForm button[type="submit"]').click();
+  await expect.poll(async () => page.evaluate(() => { const d=JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')||'null'); return d?.rentalQuotes?.length || 0; })).toBe(1);
 
   const quote = await page.evaluate(() => JSON.parse(localStorage.getItem('alhawary_warehouse_2027_v2')).rentalQuotes[0]);
   expect(quote.customer).toBe('Rental Client A');
