@@ -2,7 +2,7 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_warehouse"
-        android:label="المخزن"
+        android:label="مخزن الهواري 2027"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
         <activity
